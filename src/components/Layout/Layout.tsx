@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
 import styled from 'styled-components';
 import { motion, AnimatePresence } from 'framer-motion';
-import { FaBars, FaTimes, FaHome, FaCog, FaImages, FaFileAlt, FaUsers, FaSignOutAlt } from 'react-icons/fa';
+import { Link, useLocation } from 'react-router-dom';
+import { FaBars, FaTimes, FaHome, FaCog, FaImages, FaFileAlt, FaUsers, FaSignOutAlt, FaPhone } from 'react-icons/fa';
 import { useAuth } from '../../contexts/AuthContext';
 
 const LayoutContainer = styled.div`
@@ -77,7 +78,7 @@ const NavItem = styled.li`
   margin-bottom: ${({ theme }) => theme.spacing.xs};
 `;
 
-const NavLink = styled.a<{ $isActive?: boolean }>`
+const NavLink = styled(Link)<{ $isActive?: boolean; $isOpen?: boolean }>`
   display: flex;
   align-items: center;
   gap: ${({ theme }) => theme.spacing.md};
@@ -208,10 +209,13 @@ const Layout: React.FC<LayoutProps> = ({ children, title = 'Dashboard' }) => {
     logout();
   };
 
+  const location = useLocation();
+  
   const navItems = [
     { icon: <FaHome />, label: 'Dashboard', href: '/admin' },
     { icon: <FaFileAlt />, label: 'Serviços', href: '/admin/services' },
     { icon: <FaImages />, label: 'Projetos', href: '/admin/projects' },
+    { icon: <FaPhone />, label: 'Contatos', href: '/admin/contacts' },
     { icon: <FaCog />, label: 'Configurações', href: '/admin/settings' },
     { icon: <FaUsers />, label: 'Usuários', href: '/admin/users' },
   ];
@@ -249,7 +253,11 @@ const Layout: React.FC<LayoutProps> = ({ children, title = 'Dashboard' }) => {
           <NavList>
             {navItems.map((item) => (
               <NavItem key={item.href}>
-                <NavLink href={item.href} $isOpen={sidebarOpen}>
+                <NavLink 
+                  to={item.href} 
+                  $isOpen={sidebarOpen}
+                  $isActive={location.pathname === item.href}
+                >
                   {item.icon}
                   <span>{item.label}</span>
                 </NavLink>

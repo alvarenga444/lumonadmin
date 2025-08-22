@@ -1,7 +1,8 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import styled from 'styled-components';
 import { motion } from 'framer-motion';
 import { FaUsers, FaFileAlt, FaImages, FaEye, FaEdit, FaTrash } from 'react-icons/fa';
+import { contentService } from '../../services/api';
 
 const DashboardContainer = styled.div`
   display: grid;
@@ -125,55 +126,95 @@ const EmptyState = styled.div`
 `;
 
 const Dashboard: React.FC = () => {
-  // Dados mockados para demonstração
-  const stats = [
+  const [stats, setStats] = useState({
+    users: 0,
+    services: 0,
+    projects: 0,
+    views: 0
+  });
+  const [recentServices, setRecentServices] = useState<any[]>([]);
+  const [recentProjects, setRecentProjects] = useState<any[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    const fetchDashboardData = async () => {
+      try {
+        setLoading(true);
+        
+        // Buscar dados em paralelo
+        const [servicesData, projectsData] = await Promise.all([
+          contentService.getServices(),
+          contentService.getProjects(),
+        ]);
+
+        // Calcular estatísticas
+        setStats({
+          users: 1, // Por enquanto apenas o admin
+          services: servicesData.data?.length || 0,
+          projects: projectsData.data?.length || 0,
+          views: Math.floor(Math.random() * 1000) + 500, // Mock por enquanto
+        });
+
+        // Serviços recentes
+        setRecentServices(servicesData.data?.slice(0, 3) || []);
+        
+        // Projetos recentes
+        setRecentProjects(projectsData.data?.slice(0, 3) || []);
+
+      } catch (error) {
+        console.error('Erro ao carregar dados do dashboard:', error);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchDashboardData();
+  }, []);
+
+  const statsData = [
     {
       icon: <FaUsers />,
       color: '#3b82f6',
-      number: '12',
+      number: stats.users.toString(),
       label: 'Usuários Ativos',
     },
     {
       icon: <FaFileAlt />,
       color: '#10b981',
-      number: '8',
+      number: stats.services.toString(),
       label: 'Serviços',
     },
     {
       icon: <FaImages />,
       color: '#f59e0b',
-      number: '24',
+      number: stats.projects.toString(),
       label: 'Projetos',
     },
     {
       icon: <FaEye />,
       color: '#8b5cf6',
-      number: '1.2k',
+      number: stats.views.toString(),
       label: 'Visualizações',
     },
   ];
 
-  const recentServices = [
-    { id: 1, name: 'Instalações Elétricas', status: 'Ativo', updatedAt: '2024-01-15' },
-    { id: 2, name: 'Instalações Hidráulicas', status: 'Ativo', updatedAt: '2024-01-14' },
-    { id: 3, name: 'Combate a Incêndio', status: 'Ativo', updatedAt: '2024-01-13' },
-  ];
-
-  const recentProjects = [
-    { id: 1, name: 'Shopping Center SP', category: 'Comercial', status: 'Concluído', updatedAt: '2024-01-15' },
-    { id: 2, name: 'Residencial Jardins', category: 'Residencial', status: 'Em Andamento', updatedAt: '2024-01-14' },
-    { id: 3, name: 'Fábrica Industrial', category: 'Industrial', status: 'Planejamento', updatedAt: '2024-01-13' },
-  ];
+  if (loading) {
+    return (
+      <div style={{ textAlign: 'center', padding: '50px' }}>
+        <div>Carregando dashboard...</div>
+      </div>
+    );
+  }
 
   return (
     <div>
       <DashboardContainer>
-        {stats.map((stat, index) => (
+        {statsData.map((stat, index) => (
           <StatCard
             key={index}
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: index * 0.1 }}
+            transition={{ duration: 0.5, delay: index * 0.1 }}
           >
             <StatHeader>
               <StatIcon $color={stat.color}>
@@ -188,109 +229,83 @@ const Dashboard: React.FC = () => {
         ))}
       </DashboardContainer>
 
-      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '24px' }}>
-        <RecentSection>
-          <SectionTitle>Serviços Recentes</SectionTitle>
-          {recentServices.length > 0 ? (
-            <Table>
-              <thead>
-                <tr>
-                  <Th>Nome</Th>
-                  <Th>Status</Th>
-                  <Th>Atualizado</Th>
-                  <Th>Ações</Th>
+      <RecentSection>
+        <SectionTitle>Serviços Recentes</SectionTitle>
+        {recentServices.length > 0 ? (
+          <Table>
+            <thead>
+              <tr>
+                <Th>Nome</Th>
+                <Th>Status</Th>
+                <Th>Última Atualização</Th>
+                <Th>Ações</Th>
+              </tr>
+            </thead>
+            <tbody>
+              {recentServices.map((service) => (
+                <tr key={service.id}>
+                  <Td>{service.title}</Td>
+                  <Td>{service.isActive ? 'Ativo' : 'Inativo'}</Td>
+                  <Td>{new Date(service.updatedAt).toLocaleDateString('pt-BR')}</Td>
+                  <Td>
+                    <ActionButton $variant="view" title="Visualizar">
+                      <FaEye />
+                    </ActionButton>
+                    <ActionButton $variant="edit" title="Editar">
+                      <FaEdit />
+                    </ActionButton>
+                    <ActionButton $variant="delete" title="Excluir">
+                      <FaTrash />
+                    </ActionButton>
+                  </Td>
                 </tr>
-              </thead>
-              <tbody>
-                {recentServices.map((service) => (
-                  <tr key={service.id}>
-                    <Td>{service.name}</Td>
-                    <Td>
-                      <span style={{ 
-                        color: '#10b981', 
-                        backgroundColor: '#10b98120', 
-                        padding: '4px 8px', 
-                        borderRadius: '4px',
-                        fontSize: '12px'
-                      }}>
-                        {service.status}
-                      </span>
-                    </Td>
-                    <Td>{service.updatedAt}</Td>
-                    <Td>
-                      <ActionButton $variant="view" title="Visualizar">
-                        <FaEye />
-                      </ActionButton>
-                      <ActionButton $variant="edit" title="Editar">
-                        <FaEdit />
-                      </ActionButton>
-                      <ActionButton $variant="delete" title="Excluir">
-                        <FaTrash />
-                      </ActionButton>
-                    </Td>
-                  </tr>
-                ))}
-              </tbody>
-            </Table>
-          ) : (
-            <EmptyState>
-              <p>Nenhum serviço encontrado</p>
-            </EmptyState>
-          )}
-        </RecentSection>
+              ))}
+            </tbody>
+          </Table>
+        ) : (
+          <EmptyState>Nenhum serviço encontrado</EmptyState>
+        )}
+      </RecentSection>
 
-        <RecentSection>
-          <SectionTitle>Projetos Recentes</SectionTitle>
-          {recentProjects.length > 0 ? (
-            <Table>
-              <thead>
-                <tr>
-                  <Th>Nome</Th>
-                  <Th>Categoria</Th>
-                  <Th>Status</Th>
-                  <Th>Ações</Th>
+      <RecentSection>
+        <SectionTitle>Projetos Recentes</SectionTitle>
+        {recentProjects.length > 0 ? (
+          <Table>
+            <thead>
+              <tr>
+                <Th>Nome</Th>
+                <Th>Categoria</Th>
+                <Th>Status</Th>
+                <Th>Última Atualização</Th>
+                <Th>Ações</Th>
+              </tr>
+            </thead>
+            <tbody>
+              {recentProjects.map((project) => (
+                <tr key={project.id}>
+                  <Td>{project.title}</Td>
+                  <Td>{project.category || 'N/A'}</Td>
+                  <Td>{project.isActive ? 'Ativo' : 'Inativo'}</Td>
+                  <Td>{new Date(project.updatedAt).toLocaleDateString('pt-BR')}</Td>
+                  <Td>
+                    <ActionButton $variant="view" title="Visualizar">
+                      <FaEye />
+                    </ActionButton>
+                    <ActionButton $variant="edit" title="Editar">
+                      <FaEdit />
+                    </ActionButton>
+                    <ActionButton $variant="delete" title="Excluir">
+                      <FaTrash />
+                    </ActionButton>
+                  </Td>
                 </tr>
-              </thead>
-              <tbody>
-                {recentProjects.map((project) => (
-                  <tr key={project.id}>
-                    <Td>{project.name}</Td>
-                    <Td>{project.category}</Td>
-                    <Td>
-                      <span style={{ 
-                        color: project.status === 'Concluído' ? '#10b981' : 
-                               project.status === 'Em Andamento' ? '#f59e0b' : '#64748b',
-                        backgroundColor: project.status === 'Concluído' ? '#10b98120' : 
-                                       project.status === 'Em Andamento' ? '#f59e0b20' : '#64748b20',
-                        padding: '4px 8px', 
-                        borderRadius: '4px',
-                        fontSize: '12px'
-                      }}>
-                        {project.status}
-                      </span>
-                    </Td>
-                    <Td>
-                      <ActionButton $variant="view" title="Visualizar">
-                        <FaEye />
-                      </ActionButton>
-                      <ActionButton $variant="edit" title="Editar">
-                        <FaEdit />
-                      </ActionButton>
-                      <ActionButton $variant="delete" title="Excluir">
-                        <FaTrash />
-                      </ActionButton>
-                    </Td>
-                  </tr>
-                ))}
-              </tbody>
-            </Table>
-          ) : (
-            <EmptyState>
-              <p>Nenhum projeto encontrado</p>
-            </EmptyState>
-          )}
-        </RecentSection>
-      </div>
+              ))}
+            </tbody>
+          </Table>
+        ) : (
+          <EmptyState>Nenhum projeto encontrado</EmptyState>
+        )}
+      </RecentSection>
     </div>
   );
 };

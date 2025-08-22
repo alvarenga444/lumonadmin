@@ -8,6 +8,9 @@ import { theme } from './styles/theme';
 import Login from './components/Login';
 import Layout from './components/Layout';
 import Dashboard from './pages/Dashboard';
+import Services from './pages/Services';
+import Projects from './pages/Projects';
+import Contacts from './pages/Contacts';
 
 // Configuração do React Query
 const queryClient = new QueryClient({
@@ -80,7 +83,7 @@ const App: React.FC = () => {
                 element={
                   <ProtectedRoute>
                     <Layout title="Gerenciar Serviços">
-                      <div>Página de Serviços (em desenvolvimento)</div>
+                      <Services />
                     </Layout>
                   </ProtectedRoute>
                 } 
@@ -90,7 +93,17 @@ const App: React.FC = () => {
                 element={
                   <ProtectedRoute>
                     <Layout title="Gerenciar Projetos">
-                      <div>Página de Projetos (em desenvolvimento)</div>
+                      <Projects />
+                    </Layout>
+                  </ProtectedRoute>
+                } 
+              />
+              <Route 
+                path="/admin/contacts" 
+                element={
+                  <ProtectedRoute>
+                    <Layout title="Gerenciar Contatos">
+                      <Contacts />
                     </Layout>
                   </ProtectedRoute>
                 } 

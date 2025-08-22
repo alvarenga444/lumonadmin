@@ -10,7 +10,7 @@ import { useAuth } from '../../contexts/AuthContext';
 const schema = yup.object({
   email: yup.string().email('Email inválido').required('Email é obrigatório'),
   password: yup.string().required('Senha é obrigatória'),
-}).required();
+});
 
 type LoginFormData = yup.InferType<typeof schema>;
 
@@ -156,7 +156,7 @@ const Login: React.FC = () => {
     formState: { errors },
     setError,
   } = useForm<LoginFormData>({
-    resolver: yupResolver(schema),
+    resolver: yupResolver(schema) as any,
   });
 
   const onSubmit = async (data: LoginFormData) => {
