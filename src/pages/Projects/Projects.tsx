@@ -55,6 +55,55 @@ const ProjectCard = styled(motion.div)`
   box-shadow: ${({ theme }) => theme.shadow};
 `;
 
+const ProjectImageContainer = styled.div`
+  width: 100%;
+  height: 200px;
+  border-radius: ${({ theme }) => theme.borderRadius.md};
+  overflow: hidden;
+  margin-bottom: ${({ theme }) => theme.spacing.md};
+  background: ${({ theme }) => theme.colors.bgSecondary};
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+`;
+
+const ProjectImage = styled.img`
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+`;
+
+const ImagePlaceholder = styled.div`
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  color: ${({ theme }) => theme.colors.textTertiary};
+  font-size: ${({ theme }) => theme.typography.fontSizes.sm};
+  text-align: center;
+  padding: ${({ theme }) => theme.spacing.md};
+`;
+
+const ImageUploadButton = styled.button`
+  position: absolute;
+  bottom: ${({ theme }) => theme.spacing.sm};
+  right: ${({ theme }) => theme.spacing.sm};
+  background: ${({ theme }) => theme.colors.primary};
+  color: white;
+  border: none;
+  padding: ${({ theme }) => theme.spacing.xs} ${({ theme }) => theme.spacing.sm};
+  border-radius: ${({ theme }) => theme.borderRadius.sm};
+  font-size: ${({ theme }) => theme.typography.fontSizes.xs};
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity 0.2s;
+  
+  ${ProjectImageContainer}:hover & {
+    opacity: 1;
+  }
+`;
+
 const ProjectHeader = styled.div`
   display: flex;
   justify-content: space-between;
@@ -121,7 +170,7 @@ const CategoryBadge = styled.span<{ $category: string }>`
       case 'residential': return theme.colors.primary + '20';
       case 'commercial': return theme.colors.warning + '20';
       case 'industrial': return theme.colors.info + '20';
-      default: return theme.colors.light;
+      default: return theme.colors.bgSecondary;
     }
   }};
   color: ${({ theme, $category }) => {
@@ -155,7 +204,7 @@ const FeatureList = styled.ul`
 `;
 
 const FeatureItem = styled.li`
-  background: ${({ theme }) => theme.colors.light};
+  background: ${({ theme }) => theme.colors.bgSecondary};
   color: ${({ theme }) => theme.colors.textSecondary};
   padding: ${({ theme }) => theme.spacing.xs} ${({ theme }) => theme.spacing.sm};
   border-radius: ${({ theme }) => theme.borderRadius.sm};
@@ -190,7 +239,7 @@ const ActionButton = styled.button<{ $variant: 'view' | 'edit' | 'delete' }>`
         case 'view': return theme.colors.info + '20';
         case 'edit': return theme.colors.warning + '20';
         case 'delete': return theme.colors.error + '20';
-        default: return theme.colors.light;
+        default: return theme.colors.bgSecondary;
       }
     }};
   }
@@ -378,7 +427,7 @@ interface Project {
   completedAt: string;
   isActive: boolean;
   order: number;
-  images: string[];
+  imageUrls: string[];
   features: string[];
   createdAt: string;
   updatedAt: string;
@@ -527,6 +576,57 @@ const Projects: React.FC = () => {
     }
   };
 
+  const handleImageUpload = async (projectId: string, files: FileList) => {
+    try {
+      const formData = new FormData();
+      formData.append('projectId', projectId);
+      
+      Array.from(files).forEach((file, index) => {
+        formData.append('images', file);
+      });
+
+      const response = await fetch(`${process.env.REACT_APP_API_URL}/uploads/project-images`, {
+        method: 'POST',
+        headers: {
+          'Authorization': `Bearer ${localStorage.getItem('admin_token')}`,
+        },
+        body: formData,
+      });
+
+      if (response.ok) {
+        const result = await response.json();
+        
+        // Atualizar as URLs das imagens no projeto
+        const imageUrls = result.images.map((img: any) => img.url);
+        await contentService.updateProject(projectId, { imageUrls });
+        
+        // Recarregar os projetos
+        await fetchProjects();
+        alert('Imagens enviadas com sucesso!');
+      } else {
+        throw new Error('Erro ao fazer upload das imagens');
+      }
+    } catch (err: any) {
+      alert('Erro ao fazer upload das imagens: ' + err.message);
+    }
+  };
+
+  const renderProjectImage = (project: Project) => {
+    if (project.imageUrls && project.imageUrls.length > 0) {
+      return (
+        <ProjectImage src={project.imageUrls[0]} alt={project.title} />
+      );
+    }
+    
+    return (
+      <ImagePlaceholder>
+        <div>📷</div>
+        <div>Imagem do Projeto</div>
+        <div>{project.title}</div>
+      </ImagePlaceholder>
+    );
+  };
+
   if (loading) {
     return (
       <ProjectsContainer>
@@ -564,6 +664,27 @@ const Projects: React.FC = () => {
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.3, delay: index * 0.1 }}
             >
+              <ProjectImageContainer>
+                {renderProjectImage(project)}
+                <ImageUploadButton
+                  onClick={() => {
+                    const input = document.createElement('input');
+                    input.type = 'file';
+                    input.multiple = true;
+                    input.accept = 'image/*';
+                    input.onchange = (e) => {
+                      const files = (e.target as HTMLInputElement).files;
+                      if (files) {
+                        handleImageUpload(project.id, files);
+                      }
+                    };
+                    input.click();
+                  }}
+                >
+                  📷
+                </ImageUploadButton>
+              </ProjectImageContainer>
+
               <ProjectHeader>
                 <ProjectTitle>{project.title}</ProjectTitle>
                 <ProjectStatus $active={project.isActive}>
