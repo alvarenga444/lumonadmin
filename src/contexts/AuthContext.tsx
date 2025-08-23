@@ -48,12 +48,9 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
       setIsLoading(true);
       const response = await authService.login(email, password);
       
-      const { token, user: userData } = response;
-      
-      // Salvar token e dados do usuário
-      localStorage.setItem('admin_token', token);
-      localStorage.setItem('admin_user', JSON.stringify(userData));
-      
+      // O authService já salva o token e usuário no localStorage
+      // Apenas precisamos atualizar o estado local
+      const userData = response.user;
       setUser(userData);
     } catch (error) {
       console.error('Erro no login:', error);

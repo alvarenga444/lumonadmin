@@ -1,8 +1,10 @@
 import React, { useState, useEffect } from 'react';
 import styled from 'styled-components';
-import { motion, AnimatePresence } from 'framer-motion';
-import { FaPlus, FaEdit, FaTrash, FaEye, FaTimes, FaCheck } from 'react-icons/fa';
+import { motion } from 'framer-motion';
+import { useNavigate, useLocation } from 'react-router-dom';
+import { FaPlus, FaEdit, FaTrash, FaEye, FaCheck, FaTimes } from 'react-icons/fa';
 import { contentService } from '../../services/api';
+import { IconSelector } from '../../utils/iconSelector';
 
 const ServicesContainer = styled.div`
   padding: ${({ theme }) => theme.spacing.lg};
@@ -16,8 +18,8 @@ const Header = styled.div`
 `;
 
 const Title = styled.h1`
-  font-size: ${({ theme }) => theme.typography.fontSizes['3xl']};
   color: ${({ theme }) => theme.colors.textPrimary};
+  font-size: ${({ theme }) => theme.typography.fontSizes['3xl']};
   font-weight: ${({ theme }) => theme.typography.fontWeights.bold};
 `;
 
@@ -30,28 +32,29 @@ const AddButton = styled.button`
   font-size: ${({ theme }) => theme.typography.fontSizes.md};
   font-weight: ${({ theme }) => theme.typography.fontWeights.medium};
   cursor: pointer;
+  transition: ${({ theme }) => theme.transitions.fast};
   display: flex;
   align-items: center;
   gap: ${({ theme }) => theme.spacing.sm};
-  transition: ${({ theme }) => theme.transitions.fast};
-
+  
   &:hover {
     background: ${({ theme }) => theme.colors.primaryDark};
+    transform: translateY(-1px);
   }
 `;
 
 const ServicesGrid = styled.div`
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(400px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
   gap: ${({ theme }) => theme.spacing.lg};
 `;
 
 const ServiceCard = styled(motion.div)`
   background: ${({ theme }) => theme.colors.bgPrimary};
+  border: 1px solid ${({ theme }) => theme.colors.border};
   border-radius: ${({ theme }) => theme.borderRadius.lg};
   padding: ${({ theme }) => theme.spacing.lg};
-  box-shadow: ${({ theme }) => theme.shadowMd};
-  border: 1px solid ${({ theme }) => theme.colors.border};
+  box-shadow: ${({ theme }) => theme.shadow};
 `;
 
 const ServiceHeader = styled.div`
@@ -62,102 +65,102 @@ const ServiceHeader = styled.div`
 `;
 
 const ServiceTitle = styled.h3`
-  font-size: ${({ theme }) => theme.typography.fontSizes.xl};
   color: ${({ theme }) => theme.colors.textPrimary};
+  font-size: ${({ theme }) => theme.typography.fontSizes.lg};
   font-weight: ${({ theme }) => theme.typography.fontWeights.semibold};
-  margin-bottom: ${({ theme }) => theme.spacing.xs};
+  margin: 0;
+  flex: 1;
+`;
+
+const ServiceStatus = styled.span<{ $active: boolean }>`
+  background: ${({ theme, $active }) => $active ? theme.colors.success + '20' : theme.colors.error + '20'};
+  color: ${({ theme, $active }) => $active ? theme.colors.success : theme.colors.error};
+  padding: ${({ theme }) => theme.spacing.xs} ${({ theme }) => theme.spacing.sm};
+  border-radius: ${({ theme }) => theme.borderRadius.sm};
+  font-size: ${({ theme }) => theme.typography.fontSizes.xs};
+  font-weight: ${({ theme }) => theme.typography.fontWeights.medium};
+  display: flex;
+  align-items: center;
+  gap: ${({ theme }) => theme.spacing.xs};
 `;
 
 const ServiceDescription = styled.p`
   color: ${({ theme }) => theme.colors.textSecondary};
-  line-height: 1.6;
+  font-size: ${({ theme }) => theme.typography.fontSizes.sm};
   margin-bottom: ${({ theme }) => theme.spacing.md};
+  line-height: 1.5;
 `;
 
 const ServiceFeatures = styled.div`
   margin-bottom: ${({ theme }) => theme.spacing.md};
 `;
 
-const FeaturesTitle = styled.h4`
-  font-size: ${({ theme }) => theme.typography.fontSizes.md};
-  color: ${({ theme }) => theme.colors.textPrimary};
-  margin-bottom: ${({ theme }) => theme.spacing.sm};
-`;
-
-const FeaturesList = styled.ul`
+const FeatureList = styled.ul`
   list-style: none;
   padding: 0;
   margin: 0;
-`;
-
-const FeatureItem = styled.li`
-  color: ${({ theme }) => theme.colors.textSecondary};
-  font-size: ${({ theme }) => theme.typography.fontSizes.sm};
-  margin-bottom: ${({ theme }) => theme.spacing.xs};
-  padding-left: ${({ theme }) => theme.spacing.md};
-  position: relative;
-
-  &::before {
-    content: '•';
-    color: ${({ theme }) => theme.colors.primary};
-    position: absolute;
-    left: 0;
-  }
-`;
-
-const ServiceMeta = styled.div`
   display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-top: ${({ theme }) => theme.spacing.md};
-  padding-top: ${({ theme }) => theme.spacing.md};
-  border-top: 1px solid ${({ theme }) => theme.colors.borderLight};
-`;
-
-const ServiceStatus = styled.span<{ $isActive: boolean }>`
-  padding: ${({ theme }) => theme.spacing.xs} ${({ theme }) => theme.spacing.sm};
-  border-radius: ${({ theme }) => theme.borderRadius.sm};
-  font-size: ${({ theme }) => theme.typography.fontSizes.sm};
-  font-weight: ${({ theme }) => theme.typography.fontWeights.medium};
-  background: ${({ theme, $isActive }) => $isActive ? theme.colors.success + '20' : theme.colors.error + '20'};
-  color: ${({ theme, $isActive }) => $isActive ? theme.colors.success : theme.colors.error};
-`;
-
-const ActionButtons = styled.div`
-  display: flex;
+  flex-wrap: wrap;
   gap: ${({ theme }) => theme.spacing.xs};
 `;
 
-const ActionButton = styled.button<{ $variant: 'edit' | 'delete' | 'view' }>`
+const FeatureItem = styled.li`
+  background: ${({ theme }) => theme.colors.light};
+  color: ${({ theme }) => theme.colors.textSecondary};
+  padding: ${({ theme }) => theme.spacing.xs} ${({ theme }) => theme.spacing.sm};
+  border-radius: ${({ theme }) => theme.borderRadius.sm};
+  font-size: ${({ theme }) => theme.typography.fontSizes.xs};
+`;
+
+const ServiceActions = styled.div`
+  display: flex;
+  gap: ${({ theme }) => theme.spacing.sm};
+  justify-content: flex-end;
+`;
+
+const ActionButton = styled.button<{ $variant: 'view' | 'edit' | 'delete' }>`
   background: none;
   border: none;
+  padding: ${({ theme }) => theme.spacing.sm};
+  border-radius: ${({ theme }) => theme.borderRadius.sm};
+  cursor: pointer;
+  transition: ${({ theme }) => theme.transitions.fast};
   color: ${({ theme, $variant }) => {
     switch ($variant) {
+      case 'view': return theme.colors.info;
       case 'edit': return theme.colors.warning;
       case 'delete': return theme.colors.error;
-      case 'view': return theme.colors.info;
       default: return theme.colors.textSecondary;
     }
   }};
-  cursor: pointer;
-  padding: ${({ theme }) => theme.spacing.xs};
-  border-radius: ${({ theme }) => theme.borderRadius.sm};
-  transition: ${({ theme }) => theme.transitions.fast};
-
+  
   &:hover {
     background: ${({ theme, $variant }) => {
       switch ($variant) {
-        case 'edit': return theme.colors.warning + '10';
-        case 'delete': return theme.colors.error + '10';
-        case 'view': return theme.colors.info + '10';
-        default: theme.colors.bgSecondary;
+        case 'view': return theme.colors.info + '20';
+        case 'edit': return theme.colors.warning + '20';
+        case 'delete': return theme.colors.error + '20';
+        default: return theme.colors.light;
       }
     }};
   }
 `;
 
-// Modal Styles
-const Modal = styled(motion.div)`
+const EmptyState = styled.div`
+  text-align: center;
+  padding: ${({ theme }) => theme.spacing.xxl};
+  color: ${({ theme }) => theme.colors.textSecondary};
+  grid-column: 1 / -1;
+`;
+
+const LoadingState = styled.div`
+  text-align: center;
+  padding: ${({ theme }) => theme.spacing.xxl};
+  color: ${({ theme }) => theme.colors.textSecondary};
+  grid-column: 1 / -1;
+`;
+
+const Modal = styled.div`
   position: fixed;
   top: 0;
   left: 0;
@@ -168,14 +171,13 @@ const Modal = styled(motion.div)`
   align-items: center;
   justify-content: center;
   z-index: 1000;
-  padding: ${({ theme }) => theme.spacing.lg};
 `;
 
-const ModalContent = styled(motion.div)`
+const ModalContent = styled.div`
   background: ${({ theme }) => theme.colors.bgPrimary};
   border-radius: ${({ theme }) => theme.borderRadius.lg};
   padding: ${({ theme }) => theme.spacing.xl};
-  width: 100%;
+  width: 90%;
   max-width: 600px;
   max-height: 90vh;
   overflow-y: auto;
@@ -189,21 +191,17 @@ const ModalHeader = styled.div`
 `;
 
 const ModalTitle = styled.h2`
-  font-size: ${({ theme }) => theme.typography.fontSizes['2xl']};
   color: ${({ theme }) => theme.colors.textPrimary};
-  font-weight: ${({ theme }) => theme.typography.fontWeights.semibold};
+  margin: 0;
 `;
 
 const CloseButton = styled.button`
   background: none;
   border: none;
-  color: ${({ theme }) => theme.colors.textSecondary};
+  font-size: 24px;
   cursor: pointer;
-  padding: ${({ theme }) => theme.spacing.sm};
-  border-radius: ${({ theme }) => theme.borderRadius.md};
-
+  color: ${({ theme }) => theme.colors.textSecondary};
   &:hover {
-    background: ${({ theme }) => theme.colors.bgSecondary};
     color: ${({ theme }) => theme.colors.textPrimary};
   }
 `;
@@ -211,135 +209,81 @@ const CloseButton = styled.button`
 const Form = styled.form`
   display: flex;
   flex-direction: column;
-  gap: ${({ theme }) => theme.spacing.lg};
+  gap: ${({ theme }) => theme.spacing.md};
 `;
 
 const FormGroup = styled.div`
   display: flex;
   flex-direction: column;
-  gap: ${({ theme }) => theme.spacing.xs};
 `;
 
 const Label = styled.label`
-  font-size: ${({ theme }) => theme.typography.fontSizes.md};
   color: ${({ theme }) => theme.colors.textPrimary};
-  font-weight: ${({ theme }) => theme.typography.fontWeights.medium};
+  font-weight: 500;
+  margin-bottom: ${({ theme }) => theme.spacing.xs};
 `;
 
 const Input = styled.input`
-  padding: ${({ theme }) => theme.spacing.md};
-  border: 2px solid ${({ theme }) => theme.colors.border};
+  padding: ${({ theme }) => theme.spacing.sm};
+  border: 1px solid ${({ theme }) => theme.colors.border};
   border-radius: ${({ theme }) => theme.borderRadius.md};
   font-size: ${({ theme }) => theme.typography.fontSizes.md};
-  transition: ${({ theme }) => theme.transitions.fast};
-
+  background: ${({ theme }) => theme.colors.bgSecondary};
+  color: ${({ theme }) => theme.colors.textPrimary};
+  
   &:focus {
     outline: none;
     border-color: ${({ theme }) => theme.colors.primary};
-    box-shadow: 0 0 0 3px ${({ theme }) => theme.colors.primary}20;
   }
 `;
 
-const Textarea = styled.textarea`
-  padding: ${({ theme }) => theme.spacing.md};
-  border: 2px solid ${({ theme }) => theme.colors.border};
+const TextArea = styled.textarea`
+  padding: ${({ theme }) => theme.spacing.sm};
+  border: 1px solid ${({ theme }) => theme.colors.border};
   border-radius: ${({ theme }) => theme.borderRadius.md};
   font-size: ${({ theme }) => theme.typography.fontSizes.md};
+  background: ${({ theme }) => theme.colors.bgSecondary};
+  color: ${({ theme }) => theme.colors.textPrimary};
   min-height: 100px;
   resize: vertical;
-  transition: ${({ theme }) => theme.transitions.fast};
-
+  
   &:focus {
     outline: none;
     border-color: ${({ theme }) => theme.colors.primary};
-    box-shadow: 0 0 0 3px ${({ theme }) => theme.colors.primary}20;
   }
 `;
 
-const FeaturesInput = styled.div`
-  display: flex;
-  gap: ${({ theme }) => theme.spacing.sm};
-  align-items: center;
-`;
-
-const FeaturesListInput = styled.div`
-  display: flex;
-  flex-direction: column;
-  gap: ${({ theme }) => theme.spacing.xs};
-`;
-
-const FeatureTag = styled.span`
-  background: ${({ theme }) => theme.colors.primary + '20'};
-  color: ${({ theme }) => theme.colors.primary};
-  padding: ${({ theme }) => theme.spacing.xs} ${({ theme }) => theme.spacing.sm};
-  border-radius: ${({ theme }) => theme.borderRadius.sm};
-  font-size: ${({ theme }) => theme.typography.fontSizes.sm};
-  display: flex;
-  align-items: center;
-  gap: ${({ theme }) => theme.spacing.xs};
-`;
-
-const RemoveFeatureButton = styled.button`
-  background: none;
-  border: none;
-  color: ${({ theme }) => theme.colors.primary};
-  cursor: pointer;
-  padding: 0;
-  font-size: ${({ theme }) => theme.typography.fontSizes.sm};
-
-  &:hover {
-    color: ${({ theme }) => theme.colors.error};
-  }
-`;
-
-const FormActions = styled.div`
+const ButtonGroup = styled.div`
   display: flex;
   gap: ${({ theme }) => theme.spacing.md};
   justify-content: flex-end;
   margin-top: ${({ theme }) => theme.spacing.lg};
 `;
 
-const Button = styled.button<{ $variant: 'primary' | 'secondary' | 'danger' }>`
-  padding: ${({ theme }) => theme.spacing.md} ${({ theme }) => theme.spacing.lg};
+const Button = styled.button<{ variant?: 'primary' | 'secondary' }>`
+  padding: ${({ theme }) => theme.spacing.sm} ${({ theme }) => theme.spacing.lg};
   border: none;
   border-radius: ${({ theme }) => theme.borderRadius.md};
   font-size: ${({ theme }) => theme.typography.fontSizes.md};
-  font-weight: ${({ theme }) => theme.typography.fontWeights.medium};
+  font-weight: 500;
   cursor: pointer;
-  transition: ${({ theme }) => theme.transitions.fast};
-
-  background: ${({ theme, $variant }) => {
-    switch ($variant) {
-      case 'primary': return theme.colors.primary;
-      case 'secondary': return theme.colors.secondary;
-      case 'danger': return theme.colors.error;
-      default: return theme.colors.border;
+  transition: all 0.2s;
+  
+  ${({ variant, theme }) => {
+    if (variant === 'primary') {
+      return `
+        background: ${theme.colors.primary};
+        color: ${theme.colors.textInverse};
+        &:hover { background: ${theme.colors.primaryDark}; }
+      `;
     }
-  }};
-
-  color: ${({ theme, $variant }) => {
-    switch ($variant) {
-      case 'primary': return theme.colors.textInverse;
-      case 'secondary': return theme.colors.textInverse;
-      case 'danger': return theme.colors.textInverse;
-      default: return theme.colors.textPrimary;
-    }
-  }};
-
-  &:hover {
-    opacity: 0.9;
-  }
-
-  &:disabled {
-    opacity: 0.6;
-    cursor: not-allowed;
-  }
-`;
-
-const EmptyState = styled.div`
-  text-align: center;
-  padding: ${({ theme }) => theme.spacing.xxl};
-  color: ${({ theme }) => theme.colors.textSecondary};
+    return `
+      background: ${theme.colors.bgSecondary};
+      color: ${theme.colors.textPrimary};
+      border: 1px solid ${theme.colors.border};
+      &:hover { background: ${theme.colors.bgTertiary}; }
+    `;
+  }}
 `;
 
 interface Service {
@@ -347,147 +291,166 @@ interface Service {
   title: string;
   description: string;
   shortDescription?: string;
-  icon?: string;
-  imageUrl?: string;
-  features: string[];
+  icon: string;
   order: number;
   isActive: boolean;
+  features: string[];
   createdAt: string;
   updatedAt: string;
 }
 
-interface ServiceFormData {
-  title: string;
-  description: string;
-  shortDescription: string;
-  icon: string;
-  features: string[];
-  order: number;
-  isActive: boolean;
-}
-
 const Services: React.FC = () => {
+  const navigate = useNavigate();
+  const location = useLocation();
+  const isCreating = location.pathname.includes('/new');
   const [services, setServices] = useState<Service[]>([]);
   const [loading, setLoading] = useState(true);
-  const [showModal, setShowModal] = useState(false);
-  const [editingService, setEditingService] = useState<Service | null>(null);
-  const [formData, setFormData] = useState<ServiceFormData>({
+  const [error, setError] = useState<string | null>(null);
+  const [showCreateForm, setShowCreateForm] = useState(false);
+  const [formData, setFormData] = useState({
     title: '',
     description: '',
     shortDescription: '',
-    icon: '',
-    features: [],
-    order: 0,
-    isActive: true,
+    icon: 'FaBolt',
+    features: ['']
   });
-  const [newFeature, setNewFeature] = useState('');
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   useEffect(() => {
     fetchServices();
   }, []);
 
+  useEffect(() => {
+    if (isCreating) {
+      setShowCreateForm(true);
+    }
+  }, [isCreating]);
+
   const fetchServices = async () => {
     try {
       setLoading(true);
+      setError(null);
       const response = await contentService.getServices();
       setServices(response.data || []);
-    } catch (error) {
-      console.error('Erro ao buscar serviços:', error);
+    } catch (err: any) {
+      setError(err.message || 'Erro ao carregar serviços');
+      console.error('Erro ao buscar serviços:', err);
     } finally {
       setLoading(false);
+    }
+  };
+
+  const handleDeleteService = async (id: string) => {
+    if (window.confirm('Tem certeza que deseja excluir este serviço?')) {
+      try {
+        await contentService.deleteService(id);
+        await fetchServices();
+      } catch (err: any) {
+        alert('Erro ao excluir serviço: ' + err.message);
+      }
+    }
+  };
+
+  const handleToggleStatus = async (service: Service) => {
+    try {
+      await contentService.updateService(service.id, {
+        isActive: !service.isActive
+      });
+      await fetchServices();
+    } catch (err: any) {
+      alert('Erro ao atualizar serviço: ' + err.message);
+    }
+  };
+
+  const handleCloseModal = () => {
+    setShowCreateForm(false);
+    setFormData({
+      title: '',
+      description: '',
+      shortDescription: '',
+      icon: 'FaBolt',
+      features: ['']
+    });
+    if (isCreating) {
+      navigate('/admin/services');
+    }
+  };
+
+  const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
+    const { name, value } = e.target;
+    setFormData(prev => ({
+      ...prev,
+      [name]: value
+    }));
+  };
+
+  const handleFeatureChange = (index: number, value: string) => {
+    const newFeatures = [...formData.features];
+    newFeatures[index] = value;
+    setFormData(prev => ({
+      ...prev,
+      features: newFeatures
+    }));
+  };
+
+  const addFeature = () => {
+    setFormData(prev => ({
+      ...prev,
+      features: [...prev.features, '']
+    }));
+  };
+
+  const removeFeature = (index: number) => {
+    if (formData.features.length > 1) {
+      const newFeatures = formData.features.filter((_, i) => i !== index);
+      setFormData(prev => ({
+        ...prev,
+        features: newFeatures
+      }));
     }
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     
+    if (!formData.title.trim() || !formData.description.trim()) {
+      alert('Por favor, preencha os campos obrigatórios.');
+      return;
+    }
+
+    setIsSubmitting(true);
     try {
-      if (editingService) {
-        await contentService.updateService(editingService.id, formData);
-      } else {
-        await contentService.createService(formData);
-      }
-      
-      setShowModal(false);
-      setEditingService(null);
-      resetForm();
-      fetchServices();
-    } catch (error) {
-      console.error('Erro ao salvar serviço:', error);
+      const submitData = {
+        ...formData,
+        features: formData.features.filter(f => f.trim() !== ''),
+        order: services.length + 1,
+        isActive: true
+      };
+
+      await contentService.createService(submitData);
+      await fetchServices();
+      handleCloseModal();
+      alert('Serviço criado com sucesso!');
+    } catch (err: any) {
+      alert('Erro ao criar serviço: ' + err.message);
+    } finally {
+      setIsSubmitting(false);
     }
-  };
-
-  const handleEdit = (service: Service) => {
-    setEditingService(service);
-    setFormData({
-      title: service.title,
-      description: service.description,
-      shortDescription: service.shortDescription || '',
-      icon: service.icon || '',
-      features: service.features || [],
-      order: service.order,
-      isActive: service.isActive,
-    });
-    setShowModal(true);
-  };
-
-  const handleDelete = async (id: string) => {
-    if (window.confirm('Tem certeza que deseja excluir este serviço?')) {
-      try {
-        await contentService.deleteService(id);
-        fetchServices();
-      } catch (error) {
-        console.error('Erro ao excluir serviço:', error);
-      }
-    }
-  };
-
-  const resetForm = () => {
-    setFormData({
-      title: '',
-      description: '',
-      shortDescription: '',
-      icon: '',
-      features: [],
-      order: 0,
-      isActive: true,
-    });
-  };
-
-  const openCreateModal = () => {
-    setEditingService(null);
-    resetForm();
-    setShowModal(true);
-  };
-
-  const closeModal = () => {
-    setShowModal(false);
-    setEditingService(null);
-    resetForm();
-  };
-
-  const addFeature = () => {
-    if (newFeature.trim() && !formData.features.includes(newFeature.trim())) {
-      setFormData(prev => ({
-        ...prev,
-        features: [...prev.features, newFeature.trim()]
-      }));
-      setNewFeature('');
-    }
-  };
-
-  const removeFeature = (feature: string) => {
-    setFormData(prev => ({
-      ...prev,
-      features: prev.features.filter(f => f !== feature)
-    }));
   };
 
   if (loading) {
     return (
       <ServicesContainer>
-        <div style={{ textAlign: 'center', padding: '50px' }}>
-          Carregando serviços...
+        <LoadingState>Carregando serviços...</LoadingState>
+      </ServicesContainer>
+    );
+  }
+
+  if (error) {
+    return (
+      <ServicesContainer>
+        <div style={{ color: 'red', textAlign: 'center', padding: '50px' }}>
+          Erro: {error}
         </div>
       </ServicesContainer>
     );
@@ -496,200 +459,184 @@ const Services: React.FC = () => {
   return (
     <ServicesContainer>
       <Header>
-        <Title>Gestão de Serviços</Title>
-        <AddButton onClick={openCreateModal}>
-          <FaPlus />
+        <Title>Gerenciar Serviços</Title>
+        <AddButton onClick={() => setShowCreateForm(true)}>
+          ➕
           Novo Serviço
         </AddButton>
       </Header>
 
-      {services.length === 0 ? (
-        <EmptyState>
-          <h3>Nenhum serviço cadastrado</h3>
-          <p>Clique em "Novo Serviço" para começar</p>
-        </EmptyState>
-      ) : (
-        <ServicesGrid>
-          {services.map((service) => (
+      <ServicesGrid>
+        {services.length > 0 ? (
+          services.map((service, index) => (
             <ServiceCard
               key={service.id}
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.3 }}
+              transition={{ duration: 0.3, delay: index * 0.1 }}
             >
               <ServiceHeader>
-                <div>
-                  <ServiceTitle>{service.title}</ServiceTitle>
-                  {service.shortDescription && (
-                    <p style={{ color: '#64748b', fontSize: '14px' }}>
-                      {service.shortDescription}
-                    </p>
-                  )}
-                </div>
-                <ActionButtons>
-                  <ActionButton $variant="view" title="Visualizar">
-                    <FaEye />
-                  </ActionButton>
-                  <ActionButton $variant="edit" title="Editar" onClick={() => handleEdit(service)}>
-                    <FaEdit />
-                  </ActionButton>
-                  <ActionButton $variant="delete" title="Excluir" onClick={() => handleDelete(service.id)}>
-                    <FaTrash />
-                  </ActionButton>
-                </ActionButtons>
+                <ServiceTitle>{service.title}</ServiceTitle>
+                <ServiceStatus $active={service.isActive}>
+                  {service.isActive ? '✅' : '❌'}
+                  {service.isActive ? 'Ativo' : 'Inativo'}
+                </ServiceStatus>
               </ServiceHeader>
 
-              <ServiceDescription>{service.description}</ServiceDescription>
+              <ServiceDescription>
+                {service.description}
+              </ServiceDescription>
 
               {service.features && service.features.length > 0 && (
                 <ServiceFeatures>
-                  <FeaturesTitle>Características:</FeaturesTitle>
-                  <FeaturesList>
-                    {service.features.slice(0, 3).map((feature, index) => (
-                      <FeatureItem key={index}>{feature}</FeatureItem>
+                  <FeatureList>
+                    {service.features.slice(0, 3).map((feature, idx) => (
+                      <FeatureItem key={idx}>{feature}</FeatureItem>
                     ))}
                     {service.features.length > 3 && (
-                      <FeatureItem>+{service.features.length - 3} mais...</FeatureItem>
+                      <FeatureItem>+{service.features.length - 3} mais</FeatureItem>
                     )}
-                  </FeaturesList>
+                  </FeatureList>
                 </ServiceFeatures>
               )}
 
-              <ServiceMeta>
-                <ServiceStatus $isActive={service.isActive}>
-                  {service.isActive ? 'Ativo' : 'Inativo'}
-                </ServiceStatus>
-                <span style={{ color: '#64748b', fontSize: '14px' }}>
-                  Ordem: {service.order}
-                </span>
-              </ServiceMeta>
+              <ServiceActions>
+                <ActionButton
+                  $variant="view"
+                  title="Visualizar"
+                  onClick={() => navigate(`/admin/services/${service.id}`)}
+                >
+                  👁️
+                </ActionButton>
+                <ActionButton
+                  $variant="edit"
+                  title="Editar"
+                  onClick={() => navigate(`/admin/services/${service.id}/edit`)}
+                >
+                  ✏️
+                </ActionButton>
+                <ActionButton
+                  $variant="delete"
+                  title="Excluir"
+                  onClick={() => handleDeleteService(service.id)}
+                >
+                  🗑️
+                </ActionButton>
+              </ServiceActions>
             </ServiceCard>
-          ))}
-        </ServicesGrid>
-      )}
+          ))
+        ) : (
+          <EmptyState>
+            <h3>Nenhum serviço encontrado</h3>
+            <p>Clique em "Novo Serviço" para começar a adicionar serviços.</p>
+          </EmptyState>
+        )}
+      </ServicesGrid>
 
-      <AnimatePresence>
-        {showModal && (
-          <Modal
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            onClick={closeModal}
-          >
-            <ModalContent onClick={(e) => e.stopPropagation()}>
-              <ModalHeader>
-                <ModalTitle>
-                  {editingService ? 'Editar Serviço' : 'Novo Serviço'}
-                </ModalTitle>
-                <CloseButton onClick={closeModal}>
-                  <FaTimes />
-                </CloseButton>
-              </ModalHeader>
+      {showCreateForm && (
+        <Modal onClick={handleCloseModal}>
+          <ModalContent onClick={(e) => e.stopPropagation()}>
+            <ModalHeader>
+              <ModalTitle>Novo Serviço</ModalTitle>
+              <CloseButton onClick={handleCloseModal}>×</CloseButton>
+            </ModalHeader>
 
-              <Form onSubmit={handleSubmit}>
-                <FormGroup>
-                  <Label>Título *</Label>
-                  <Input
-                    type="text"
-                    value={formData.title}
-                    onChange={(e) => setFormData(prev => ({ ...prev, title: e.target.value }))}
-                    required
-                  />
-                </FormGroup>
+            <Form onSubmit={handleSubmit}>
+              <FormGroup>
+                <Label htmlFor="title">Título *</Label>
+                <Input
+                  id="title"
+                  name="title"
+                  type="text"
+                  value={formData.title}
+                  onChange={handleInputChange}
+                  placeholder="Digite o título do serviço"
+                  required
+                />
+              </FormGroup>
 
-                <FormGroup>
-                  <Label>Descrição Curta</Label>
-                  <Input
-                    type="text"
-                    value={formData.shortDescription}
-                    onChange={(e) => setFormData(prev => ({ ...prev, shortDescription: e.target.value }))}
-                    placeholder="Descrição resumida do serviço"
-                  />
-                </FormGroup>
+              <FormGroup>
+                <Label htmlFor="shortDescription">Descrição Resumida</Label>
+                <Input
+                  id="shortDescription"
+                  name="shortDescription"
+                  type="text"
+                  value={formData.shortDescription}
+                  onChange={handleInputChange}
+                  placeholder="Breve descrição (opcional)"
+                />
+              </FormGroup>
 
-                <FormGroup>
-                  <Label>Descrição Completa *</Label>
-                  <Textarea
-                    value={formData.description}
-                    onChange={(e) => setFormData(prev => ({ ...prev, description: e.target.value }))}
-                    required
-                    placeholder="Descrição detalhada do serviço"
-                  />
-                </FormGroup>
+              <FormGroup>
+                <Label htmlFor="description">Descrição Completa *</Label>
+                <TextArea
+                  id="description"
+                  name="description"
+                  value={formData.description}
+                  onChange={handleInputChange}
+                  placeholder="Descrição detalhada do serviço"
+                  required
+                />
+              </FormGroup>
 
-                <FormGroup>
-                  <Label>Ícone</Label>
-                  <Input
-                    type="text"
-                    value={formData.icon}
-                    onChange={(e) => setFormData(prev => ({ ...prev, icon: e.target.value }))}
-                    placeholder="Ex: FaBolt, FaWater, FaFire"
-                  />
-                </FormGroup>
+              <FormGroup>
+                <Label htmlFor="icon">Ícone</Label>
+                <IconSelector
+                  value={formData.icon}
+                  onChange={(iconName) => setFormData(prev => ({ ...prev, icon: iconName }))}
+                  placeholder="Buscar e selecionar ícone..."
+                />
+              </FormGroup>
 
-                <FormGroup>
-                  <Label>Características</Label>
-                  <FeaturesInput>
+              <FormGroup>
+                <Label>Características do Serviço</Label>
+                {formData.features.map((feature, index) => (
+                  <div key={index} style={{ display: 'flex', gap: '8px', marginBottom: '8px' }}>
                     <Input
                       type="text"
-                      value={newFeature}
-                      onChange={(e) => setNewFeature(e.target.value)}
-                      placeholder="Adicionar característica"
-                      onKeyPress={(e) => e.key === 'Enter' && (e.preventDefault(), addFeature())}
+                      value={feature}
+                      onChange={(e) => handleFeatureChange(index, e.target.value)}
+                      placeholder={`Característica ${index + 1}`}
+                      style={{ flex: 1 }}
                     />
-                    <Button type="button" $variant="secondary" onClick={addFeature}>
-                      Adicionar
-                    </Button>
-                  </FeaturesInput>
-                  
-                  {formData.features.length > 0 && (
-                    <FeaturesListInput>
-                      {formData.features.map((feature, index) => (
-                        <FeatureTag key={index}>
-                          {feature}
-                          <RemoveFeatureButton onClick={() => removeFeature(feature)}>
-                            <FaTimes />
-                          </RemoveFeatureButton>
-                        </FeatureTag>
-                      ))}
-                    </FeaturesListInput>
-                  )}
-                </FormGroup>
+                    {formData.features.length > 1 && (
+                      <Button
+                        type="button"
+                        onClick={() => removeFeature(index)}
+                        style={{ 
+                          background: '#ef4444', 
+                          color: 'white',
+                          width: '40px',
+                          padding: '8px'
+                        }}
+                      >
+                        🗑️
+                      </Button>
+                    )}
+                  </div>
+                ))}
+                <Button
+                  type="button"
+                  onClick={addFeature}
+                  variant="secondary"
+                  style={{ alignSelf: 'flex-start', marginTop: '8px' }}
+                >
+                  ➕ Adicionar Característica
+                </Button>
+              </FormGroup>
 
-                <FormGroup>
-                  <Label>Ordem</Label>
-                  <Input
-                    type="number"
-                    value={formData.order}
-                    onChange={(e) => setFormData(prev => ({ ...prev, order: parseInt(e.target.value) || 0 }))}
-                    min="0"
-                  />
-                </FormGroup>
-
-                <FormGroup>
-                  <Label>
-                    <input
-                      type="checkbox"
-                      checked={formData.isActive}
-                      onChange={(e) => setFormData(prev => ({ ...prev, isActive: e.target.checked }))}
-                    />
-                    {' '}Serviço Ativo
-                  </Label>
-                </FormGroup>
-
-                <FormActions>
-                  <Button type="button" $variant="secondary" onClick={closeModal}>
-                    Cancelar
-                  </Button>
-                  <Button type="submit" $variant="primary">
-                    {editingService ? 'Atualizar' : 'Criar'} Serviço
-                  </Button>
-                </FormActions>
-              </Form>
-            </ModalContent>
-          </Modal>
-        )}
-      </AnimatePresence>
+              <ButtonGroup>
+                <Button type="button" onClick={handleCloseModal} variant="secondary">
+                  Cancelar
+                </Button>
+                <Button type="submit" variant="primary" disabled={isSubmitting}>
+                  {isSubmitting ? 'Criando...' : 'Criar Serviço'}
+                </Button>
+              </ButtonGroup>
+            </Form>
+          </ModalContent>
+        </Modal>
+      )}
     </ServicesContainer>
   );
 };

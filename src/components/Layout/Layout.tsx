@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import styled from 'styled-components';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Link, useLocation } from 'react-router-dom';
@@ -47,6 +47,16 @@ const Logo = styled.div<{ $isOpen: boolean }>`
     white-space: nowrap;
     opacity: ${({ $isOpen }) => ($isOpen ? '1' : '0')};
     transition: ${({ theme }) => theme.transitions.normal};
+  }
+  
+  svg {
+    cursor: pointer;
+    transition: ${({ theme }) => theme.transitions.fast};
+    
+    &:hover {
+      color: ${({ theme }) => theme.colors.primary};
+      transform: scale(1.1);
+    }
   }
 `;
 
@@ -199,10 +209,31 @@ interface LayoutProps {
 }
 
 const Layout: React.FC<LayoutProps> = ({ children, title = 'Dashboard' }) => {
-  const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [sidebarOpen, setSidebarOpen] = useState(true);
   const { user, logout } = useAuth();
 
-  const toggleSidebar = () => setSidebarOpen(!sidebarOpen);
+  useEffect(() => {
+    const handleResize = () => {
+      // Só força o sidebar a fechar em mobile, mas não força a abrir em desktop
+      if (window.innerWidth < 768) {
+        setSidebarOpen(false);
+      }
+    };
+
+    handleResize();
+    window.addEventListener('resize', handleResize);
+    return () => window.removeEventListener('resize', handleResize);
+  }, []);
+
+  const toggleSidebar = () => {
+    console.log('Toggle sidebar clicked, current state:', sidebarOpen);
+    setSidebarOpen(prev => {
+      const newState = !prev;
+      console.log('New sidebar state:', newState);
+      return newState;
+    });
+  };
+  
   const closeSidebar = () => setSidebarOpen(false);
 
   const handleLogout = () => {
@@ -216,10 +247,12 @@ const Layout: React.FC<LayoutProps> = ({ children, title = 'Dashboard' }) => {
     { icon: <FaFileAlt />, label: 'Serviços', href: '/admin/services' },
     { icon: <FaImages />, label: 'Projetos', href: '/admin/projects' },
     { icon: <FaPhone />, label: 'Contatos', href: '/admin/contacts' },
-    { icon: <FaCog />, label: 'Configurações', href: '/admin/settings' },
+    { icon: <FaCog />, label: 'Configurações do Site', href: '/admin/settings' },
     { icon: <FaUsers />, label: 'Usuários', href: '/admin/users' },
   ];
 
+  console.log('Sidebar state in render:', sidebarOpen);
+  
   return (
     <LayoutContainer>
       <AnimatePresence>
@@ -235,13 +268,10 @@ const Layout: React.FC<LayoutProps> = ({ children, title = 'Dashboard' }) => {
 
       <Sidebar
         $isOpen={sidebarOpen}
-        initial={{ x: -280 }}
-        animate={{ x: 0 }}
-        transition={{ type: 'spring', stiffness: 300, damping: 30 }}
       >
         <SidebarHeader>
           <Logo $isOpen={sidebarOpen}>
-            <FaCog size={24} />
+            <FaCog size={24} onClick={toggleSidebar} />
             <h1>Admin</h1>
           </Logo>
           <ToggleButton onClick={toggleSidebar}>

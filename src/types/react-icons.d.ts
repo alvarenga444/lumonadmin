@@ -40,6 +40,10 @@ declare module 'react-icons/fa' {
   export const FaTrash: React.ComponentType<any>;
   export const FaSignOutAlt: React.ComponentType<any>;
   export const FaCog: React.ComponentType<any>;
+  export const FaSave: React.ComponentType<any>;
+  export const FaImage: React.ComponentType<any>;
+  export const FaUpload: React.ComponentType<any>;
+  export const FaPalette: React.ComponentType<any>;
 }
 
 // Sobrescrever o tipo IconType para ser mais específico

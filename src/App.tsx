@@ -11,6 +11,7 @@ import Dashboard from './pages/Dashboard';
 import Services from './pages/Services';
 import Projects from './pages/Projects';
 import Contacts from './pages/Contacts';
+import SiteConfig from './pages/SiteConfig';
 
 // Configuração do React Query
 const queryClient = new QueryClient({
@@ -89,10 +90,30 @@ const App: React.FC = () => {
                 } 
               />
               <Route 
+                path="/admin/services/new" 
+                element={
+                  <ProtectedRoute>
+                    <Layout title="Novo Serviço">
+                      <Services />
+                    </Layout>
+                  </ProtectedRoute>
+                } 
+              />
+              <Route 
                 path="/admin/projects" 
                 element={
                   <ProtectedRoute>
                     <Layout title="Gerenciar Projetos">
+                      <Projects />
+                    </Layout>
+                  </ProtectedRoute>
+                } 
+              />
+              <Route 
+                path="/admin/projects/new" 
+                element={
+                  <ProtectedRoute>
+                    <Layout title="Novo Projeto">
                       <Projects />
                     </Layout>
                   </ProtectedRoute>
@@ -112,8 +133,8 @@ const App: React.FC = () => {
                 path="/admin/settings" 
                 element={
                   <ProtectedRoute>
-                    <Layout title="Configurações">
-                      <div>Página de Configurações (em desenvolvimento)</div>
+                    <Layout title="Configurações do Site">
+                      <SiteConfig />
                     </Layout>
                   </ProtectedRoute>
                 } 

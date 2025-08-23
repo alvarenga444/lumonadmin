@@ -182,7 +182,7 @@ const Login: React.FC = () => {
       >
         <Logo>
           <h1>Painel Admin</h1>
-          <p>Xavier Instalações</p>
+          <p>Lumin Engenharia</p>
         </Logo>
 
         <Form onSubmit={handleSubmit(onSubmit)}>

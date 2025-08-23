@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import styled from 'styled-components';
-import { motion, AnimatePresence } from 'framer-motion';
-import { FaPlus, FaEdit, FaTrash, FaEye, FaTimes, FaBuilding, FaHome, FaIndustry } from 'react-icons/fa';
+import { motion } from 'framer-motion';
+import { useNavigate, useLocation } from 'react-router-dom';
 import { contentService } from '../../services/api';
 
 const ProjectsContainer = styled.div`
@@ -16,8 +16,8 @@ const Header = styled.div`
 `;
 
 const Title = styled.h1`
-  font-size: ${({ theme }) => theme.typography.fontSizes['3xl']};
   color: ${({ theme }) => theme.colors.textPrimary};
+  font-size: ${({ theme }) => theme.typography.fontSizes['3xl']};
   font-weight: ${({ theme }) => theme.typography.fontWeights.bold};
 `;
 
@@ -30,13 +30,14 @@ const AddButton = styled.button`
   font-size: ${({ theme }) => theme.typography.fontSizes.md};
   font-weight: ${({ theme }) => theme.typography.fontWeights.medium};
   cursor: pointer;
+  transition: ${({ theme }) => theme.transitions.fast};
   display: flex;
   align-items: center;
   gap: ${({ theme }) => theme.spacing.sm};
-  transition: ${({ theme }) => theme.transitions.fast};
-
+  
   &:hover {
     background: ${({ theme }) => theme.colors.primaryDark};
+    transform: translateY(-1px);
   }
 `;
 
@@ -48,10 +49,10 @@ const ProjectsGrid = styled.div`
 
 const ProjectCard = styled(motion.div)`
   background: ${({ theme }) => theme.colors.bgPrimary};
+  border: 1px solid ${({ theme }) => theme.colors.border};
   border-radius: ${({ theme }) => theme.borderRadius.lg};
   padding: ${({ theme }) => theme.spacing.lg};
-  box-shadow: ${({ theme }) => theme.shadowMd};
-  border: 1px solid ${({ theme }) => theme.colors.border};
+  box-shadow: ${({ theme }) => theme.shadow};
 `;
 
 const ProjectHeader = styled.div`
@@ -62,100 +63,172 @@ const ProjectHeader = styled.div`
 `;
 
 const ProjectTitle = styled.h3`
-  font-size: ${({ theme }) => theme.typography.fontSizes.xl};
   color: ${({ theme }) => theme.colors.textPrimary};
+  font-size: ${({ theme }) => theme.typography.fontSizes.lg};
   font-weight: ${({ theme }) => theme.typography.fontWeights.semibold};
-  margin-bottom: ${({ theme }) => theme.spacing.xs};
+  margin: 0;
+  flex: 1;
+`;
+
+const ProjectStatus = styled.span<{ $active: boolean }>`
+  background: ${({ theme, $active }) => $active ? theme.colors.success + '20' : theme.colors.error + '20'};
+  color: ${({ theme, $active }) => $active ? theme.colors.success : theme.colors.error};
+  padding: ${({ theme }) => theme.spacing.xs} ${({ theme }) => theme.spacing.sm};
+  border-radius: ${({ theme }) => theme.borderRadius.sm};
+  font-size: ${({ theme }) => theme.typography.fontSizes.xs};
+  font-weight: ${({ theme }) => theme.typography.fontWeights.medium};
+  display: flex;
+  align-items: center;
+  gap: ${({ theme }) => theme.spacing.xs};
 `;
 
 const ProjectDescription = styled.p`
   color: ${({ theme }) => theme.colors.textSecondary};
-  line-height: 1.6;
+  font-size: ${({ theme }) => theme.typography.fontSizes.sm};
   margin-bottom: ${({ theme }) => theme.spacing.md};
+  line-height: 1.5;
 `;
 
 const ProjectMeta = styled.div`
-  display: flex;
-  flex-direction: column;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
   gap: ${({ theme }) => theme.spacing.sm};
   margin-bottom: ${({ theme }) => theme.spacing.md};
 `;
 
 const MetaItem = styled.div`
   display: flex;
-  align-items: center;
-  gap: ${({ theme }) => theme.spacing.sm};
+  flex-direction: column;
+  gap: ${({ theme }) => theme.spacing.xs};
+`;
+
+const MetaLabel = styled.span`
+  color: ${({ theme }) => theme.colors.textTertiary};
+  font-size: ${({ theme }) => theme.typography.fontSizes.xs};
+  font-weight: ${({ theme }) => theme.typography.fontWeights.medium};
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+`;
+
+const MetaValue = styled.span`
   color: ${({ theme }) => theme.colors.textSecondary};
   font-size: ${({ theme }) => theme.typography.fontSizes.sm};
 `;
 
 const CategoryBadge = styled.span<{ $category: string }>`
-  padding: ${({ theme }) => theme.spacing.xs} ${({ theme }) => theme.spacing.sm};
-  border-radius: ${({ theme }) => theme.borderRadius.sm};
-  font-size: ${({ theme }) => theme.typography.fontSizes.sm};
-  font-weight: ${({ theme }) => theme.typography.fontWeights.medium};
   background: ${({ theme, $category }) => {
     switch ($category) {
-      case 'residential': return theme.colors.success + '20';
-      case 'commercial': return theme.colors.primary + '20';
-      case 'industrial': return theme.colors.warning + '20';
-      default: return theme.colors.secondary + '20';
+      case 'residential': return theme.colors.primary + '20';
+      case 'commercial': return theme.colors.warning + '20';
+      case 'industrial': return theme.colors.info + '20';
+      default: return theme.colors.light;
     }
   }};
   color: ${({ theme, $category }) => {
     switch ($category) {
-      case 'residential': return theme.colors.success;
-      case 'commercial': return theme.colors.primary;
-      case 'industrial': return theme.colors.warning;
-      default: return theme.colors.secondary;
-    }
-  }};
-`;
-
-const ProjectStatus = styled.span<{ $isActive: boolean }>`
-  padding: ${({ theme }) => theme.spacing.xs} ${({ theme }) => theme.spacing.sm};
-  border-radius: ${({ theme }) => theme.borderRadius.sm};
-  font-size: ${({ theme }) => theme.typography.fontSizes.sm};
-  font-weight: ${({ theme }) => theme.typography.fontWeights.medium};
-  background: ${({ theme, $isActive }) => $isActive ? theme.colors.success + '20' : theme.colors.error + '20'};
-  color: ${({ theme, $isActive }) => $isActive ? theme.colors.success : theme.colors.error};
-`;
-
-const ActionButtons = styled.div`
-  display: flex;
-  gap: ${({ theme }) => theme.spacing.xs};
-`;
-
-const ActionButton = styled.button<{ $variant: 'edit' | 'delete' | 'view' }>`
-  background: none;
-  border: none;
-  color: ${({ theme, $variant }) => {
-    switch ($variant) {
-      case 'edit': return theme.colors.warning;
-      case 'delete': return theme.colors.error;
-      case 'view': return theme.colors.info;
+      case 'residential': return theme.colors.primary;
+      case 'commercial': return theme.colors.warning;
+      case 'industrial': return theme.colors.info;
       default: return theme.colors.textSecondary;
     }
   }};
-  cursor: pointer;
-  padding: ${({ theme }) => theme.spacing.xs};
+  padding: ${({ theme }) => theme.spacing.xs} ${({ theme }) => theme.spacing.sm};
   border-radius: ${({ theme }) => theme.borderRadius.sm};
-  transition: ${({ theme }) => theme.transitions.fast};
+  font-size: ${({ theme }) => theme.typography.fontSizes.xs};
+  font-weight: ${({ theme }) => theme.typography.fontWeights.medium};
+  display: flex;
+  align-items: center;
+  gap: ${({ theme }) => theme.spacing.xs};
+`;
 
+const ProjectFeatures = styled.div`
+  margin-bottom: ${({ theme }) => theme.spacing.md};
+`;
+
+const FeatureList = styled.ul`
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: ${({ theme }) => theme.spacing.xs};
+`;
+
+const FeatureItem = styled.li`
+  background: ${({ theme }) => theme.colors.light};
+  color: ${({ theme }) => theme.colors.textSecondary};
+  padding: ${({ theme }) => theme.spacing.xs} ${({ theme }) => theme.spacing.sm};
+  border-radius: ${({ theme }) => theme.borderRadius.sm};
+  font-size: ${({ theme }) => theme.typography.fontSizes.xs};
+`;
+
+const ProjectActions = styled.div`
+  display: flex;
+  gap: ${({ theme }) => theme.spacing.sm};
+  justify-content: flex-end;
+`;
+
+const ActionButton = styled.button<{ $variant: 'view' | 'edit' | 'delete' }>`
+  background: none;
+  border: none;
+  padding: ${({ theme }) => theme.spacing.sm};
+  border-radius: ${({ theme }) => theme.borderRadius.sm};
+  cursor: pointer;
+  transition: ${({ theme }) => theme.transitions.fast};
+  color: ${({ theme, $variant }) => {
+    switch ($variant) {
+      case 'view': return theme.colors.info;
+      case 'edit': return theme.colors.warning;
+      case 'delete': return theme.colors.error;
+      default: return theme.colors.textSecondary;
+    }
+  }};
+  
   &:hover {
     background: ${({ theme, $variant }) => {
       switch ($variant) {
-        case 'edit': return theme.colors.warning + '10';
-        case 'delete': return theme.colors.error + '10';
-        case 'view': return theme.colors.info + '10';
-        default: theme.colors.bgSecondary;
+        case 'view': return theme.colors.info + '20';
+        case 'edit': return theme.colors.warning + '20';
+        case 'delete': return theme.colors.error + '20';
+        default: return theme.colors.light;
       }
     }};
   }
 `;
 
-// Modal Styles
-const Modal = styled(motion.div)`
+const EmptyState = styled.div`
+  text-align: center;
+  padding: ${({ theme }) => theme.spacing.xxl};
+  color: ${({ theme }) => theme.colors.textSecondary};
+  grid-column: 1 / -1;
+`;
+
+const LoadingState = styled.div`
+  text-align: center;
+  padding: ${({ theme }) => theme.spacing.xxl};
+  color: ${({ theme }) => theme.colors.textSecondary};
+  grid-column: 1 / -1;
+`;
+
+const getCategoryIcon = (category: string) => {
+  switch (category) {
+    case 'residential': return '🏠';
+    case 'commercial': return '🏢';
+    case 'industrial': return '🏭';
+    default: return '🏢';
+  }
+};
+
+const getCategoryLabel = (category: string) => {
+  switch (category) {
+    case 'residential': return 'Residencial';
+    case 'commercial': return 'Comercial';
+    case 'industrial': return 'Industrial';
+    default: return 'Outro';
+  }
+};
+
+const Modal = styled.div`
   position: fixed;
   top: 0;
   left: 0;
@@ -166,14 +239,13 @@ const Modal = styled(motion.div)`
   align-items: center;
   justify-content: center;
   z-index: 1000;
-  padding: ${({ theme }) => theme.spacing.lg};
 `;
 
-const ModalContent = styled(motion.div)`
+const ModalContent = styled.div`
   background: ${({ theme }) => theme.colors.bgPrimary};
   border-radius: ${({ theme }) => theme.borderRadius.lg};
   padding: ${({ theme }) => theme.spacing.xl};
-  width: 100%;
+  width: 90%;
   max-width: 600px;
   max-height: 90vh;
   overflow-y: auto;
@@ -187,21 +259,17 @@ const ModalHeader = styled.div`
 `;
 
 const ModalTitle = styled.h2`
-  font-size: ${({ theme }) => theme.typography.fontSizes['2xl']};
   color: ${({ theme }) => theme.colors.textPrimary};
-  font-weight: ${({ theme }) => theme.typography.fontWeights.semibold};
+  margin: 0;
 `;
 
 const CloseButton = styled.button`
   background: none;
   border: none;
-  color: ${({ theme }) => theme.colors.textSecondary};
+  font-size: 24px;
   cursor: pointer;
-  padding: ${({ theme }) => theme.spacing.sm};
-  border-radius: ${({ theme }) => theme.borderRadius.md};
-
+  color: ${({ theme }) => theme.colors.textSecondary};
   &:hover {
-    background: ${({ theme }) => theme.colors.bgSecondary};
     color: ${({ theme }) => theme.colors.textPrimary};
   }
 `;
@@ -209,257 +277,269 @@ const CloseButton = styled.button`
 const Form = styled.form`
   display: flex;
   flex-direction: column;
-  gap: ${({ theme }) => theme.spacing.lg};
+  gap: ${({ theme }) => theme.spacing.md};
 `;
 
 const FormGroup = styled.div`
   display: flex;
   flex-direction: column;
-  gap: ${({ theme }) => theme.spacing.xs};
 `;
 
 const Label = styled.label`
-  font-size: ${({ theme }) => theme.typography.fontSizes.md};
   color: ${({ theme }) => theme.colors.textPrimary};
-  font-weight: ${({ theme }) => theme.typography.fontWeights.medium};
+  font-weight: 500;
+  margin-bottom: ${({ theme }) => theme.spacing.xs};
 `;
 
 const Input = styled.input`
-  padding: ${({ theme }) => theme.spacing.md};
-  border: 2px solid ${({ theme }) => theme.colors.border};
+  padding: ${({ theme }) => theme.spacing.sm};
+  border: 1px solid ${({ theme }) => theme.colors.border};
   border-radius: ${({ theme }) => theme.borderRadius.md};
   font-size: ${({ theme }) => theme.typography.fontSizes.md};
-  transition: ${({ theme }) => theme.transitions.fast};
-
+  background: ${({ theme }) => theme.colors.bgSecondary};
+  color: ${({ theme }) => theme.colors.textPrimary};
+  
   &:focus {
     outline: none;
     border-color: ${({ theme }) => theme.colors.primary};
-    box-shadow: 0 0 0 3px ${({ theme }) => theme.colors.primary}20;
   }
 `;
 
-const Textarea = styled.textarea`
-  padding: ${({ theme }) => theme.spacing.md};
-  border: 2px solid ${({ theme }) => theme.colors.border};
+const TextArea = styled.textarea`
+  padding: ${({ theme }) => theme.spacing.sm};
+  border: 1px solid ${({ theme }) => theme.colors.border};
   border-radius: ${({ theme }) => theme.borderRadius.md};
   font-size: ${({ theme }) => theme.typography.fontSizes.md};
+  background: ${({ theme }) => theme.colors.bgSecondary};
+  color: ${({ theme }) => theme.colors.textPrimary};
   min-height: 100px;
   resize: vertical;
-  transition: ${({ theme }) => theme.transitions.fast};
-
+  
   &:focus {
     outline: none;
     border-color: ${({ theme }) => theme.colors.primary};
-    box-shadow: 0 0 0 3px ${({ theme }) => theme.colors.primary}20;
   }
 `;
 
 const Select = styled.select`
-  padding: ${({ theme }) => theme.spacing.md};
-  border: 2px solid ${({ theme }) => theme.colors.border};
+  padding: ${({ theme }) => theme.spacing.sm};
+  border: 1px solid ${({ theme }) => theme.colors.border};
   border-radius: ${({ theme }) => theme.borderRadius.md};
   font-size: ${({ theme }) => theme.typography.fontSizes.md};
-  transition: ${({ theme }) => theme.transitions.fast};
-
+  background: ${({ theme }) => theme.colors.bgSecondary};
+  color: ${({ theme }) => theme.colors.textPrimary};
+  
   &:focus {
     outline: none;
     border-color: ${({ theme }) => theme.colors.primary};
-    box-shadow: 0 0 0 3px ${({ theme }) => theme.colors.primary}20;
   }
 `;
 
-const FormActions = styled.div`
+const ButtonGroup = styled.div`
   display: flex;
   gap: ${({ theme }) => theme.spacing.md};
   justify-content: flex-end;
   margin-top: ${({ theme }) => theme.spacing.lg};
 `;
 
-const Button = styled.button<{ $variant: 'primary' | 'secondary' | 'danger' }>`
-  padding: ${({ theme }) => theme.spacing.md} ${({ theme }) => theme.spacing.lg};
+const Button = styled.button<{ variant?: 'primary' | 'secondary' }>`
+  padding: ${({ theme }) => theme.spacing.sm} ${({ theme }) => theme.spacing.lg};
   border: none;
   border-radius: ${({ theme }) => theme.borderRadius.md};
   font-size: ${({ theme }) => theme.typography.fontSizes.md};
-  font-weight: ${({ theme }) => theme.typography.fontWeights.medium};
+  font-weight: 500;
   cursor: pointer;
-  transition: ${({ theme }) => theme.transitions.fast};
-
-  background: ${({ theme, $variant }) => {
-    switch ($variant) {
-      case 'primary': return theme.colors.primary;
-      case 'secondary': return theme.colors.secondary;
-      case 'danger': return theme.colors.error;
-      default: return theme.colors.border;
+  transition: all 0.2s;
+  
+  ${({ variant, theme }) => {
+    if (variant === 'primary') {
+      return `
+        background: ${theme.colors.primary};
+        color: ${theme.colors.textInverse};
+        &:hover { background: ${theme.colors.primaryDark}; }
+      `;
     }
-  }};
-
-  color: ${({ theme, $variant }) => {
-    switch ($variant) {
-      case 'primary': return theme.colors.textInverse;
-      case 'secondary': return theme.colors.textInverse;
-      case 'danger': return theme.colors.textInverse;
-      default: return theme.colors.textPrimary;
-    }
-  }};
-
-  &:hover {
-    opacity: 0.9;
-  }
-
-  &:disabled {
-    opacity: 0.6;
-    cursor: not-allowed;
-  }
+    return `
+      background: ${theme.colors.bgSecondary};
+      color: ${theme.colors.textPrimary};
+      border: 1px solid ${theme.colors.border};
+      &:hover { background: ${theme.colors.bgTertiary}; }
+    `;
+  }}
 `;
-
-const EmptyState = styled.div`
-  text-align: center;
-  padding: ${({ theme }) => theme.spacing.xxl};
-  color: ${({ theme }) => theme.colors.textSecondary};
-`;
-
-const getCategoryIcon = (category: string) => {
-  switch (category) {
-    case 'residential': return <FaHome />;
-    case 'commercial': return <FaBuilding />;
-    case 'industrial': return <FaIndustry />;
-    default: return <FaBuilding />;
-  }
-};
 
 interface Project {
   id: string;
   title: string;
-  description?: string;
-  client?: string;
-  location?: string;
-  category?: string;
-  imageUrls: string[];
-  completedAt?: string;
-  order: number;
+  description: string;
+  category: string;
+  client: string;
+  location: string;
+  completedAt: string;
   isActive: boolean;
+  order: number;
+  images: string[];
+  features: string[];
   createdAt: string;
   updatedAt: string;
 }
 
-interface ProjectFormData {
-  title: string;
-  description: string;
-  client: string;
-  location: string;
-  category: string;
-  completedAt: string;
-  order: number;
-  isActive: boolean;
-}
-
 const Projects: React.FC = () => {
+  const navigate = useNavigate();
+  const location = useLocation();
+  const isCreating = location.pathname.includes('/new');
   const [projects, setProjects] = useState<Project[]>([]);
   const [loading, setLoading] = useState(true);
-  const [showModal, setShowModal] = useState(false);
-  const [editingProject, setEditingProject] = useState<Project | null>(null);
-  const [formData, setFormData] = useState<ProjectFormData>({
+  const [error, setError] = useState<string | null>(null);
+  const [showCreateForm, setShowCreateForm] = useState(false);
+  const [formData, setFormData] = useState({
     title: '',
     description: '',
+    category: 'commercial',
     client: '',
     location: '',
-    category: 'commercial',
     completedAt: '',
-    order: 0,
-    isActive: true,
+    features: ['']
   });
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   useEffect(() => {
     fetchProjects();
   }, []);
 
+  useEffect(() => {
+    if (isCreating) {
+      setShowCreateForm(true);
+    }
+  }, [isCreating]);
+
   const fetchProjects = async () => {
     try {
       setLoading(true);
+      setError(null);
       const response = await contentService.getProjects();
       setProjects(response.data || []);
-    } catch (error) {
-      console.error('Erro ao buscar projetos:', error);
+    } catch (err: any) {
+      setError(err.message || 'Erro ao carregar projetos');
+      console.error('Erro ao buscar projetos:', err);
     } finally {
       setLoading(false);
+    }
+  };
+
+  const handleDeleteProject = async (id: string) => {
+    if (window.confirm('Tem certeza que deseja excluir este projeto?')) {
+      try {
+        await contentService.deleteProject(id);
+        await fetchProjects();
+      } catch (err: any) {
+        alert('Erro ao excluir projeto: ' + err.message);
+      }
+    }
+  };
+
+  const handleToggleStatus = async (project: Project) => {
+    try {
+      await contentService.updateProject(project.id, {
+        isActive: !project.isActive
+      });
+      await fetchProjects();
+    } catch (err: any) {
+      alert('Erro ao atualizar projeto: ' + err.message);
+    }
+  };
+
+  const handleCloseModal = () => {
+    setShowCreateForm(false);
+    setFormData({
+      title: '',
+      description: '',
+      category: 'commercial',
+      client: '',
+      location: '',
+      completedAt: '',
+      features: ['']
+    });
+    if (isCreating) {
+      navigate('/admin/projects');
+    }
+  };
+
+  const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
+    const { name, value } = e.target;
+    setFormData(prev => ({
+      ...prev,
+      [name]: value
+    }));
+  };
+
+  const handleFeatureChange = (index: number, value: string) => {
+    const newFeatures = [...formData.features];
+    newFeatures[index] = value;
+    setFormData(prev => ({
+      ...prev,
+      features: newFeatures
+    }));
+  };
+
+  const addFeature = () => {
+    setFormData(prev => ({
+      ...prev,
+      features: [...prev.features, '']
+    }));
+  };
+
+  const removeFeature = (index: number) => {
+    if (formData.features.length > 1) {
+      const newFeatures = formData.features.filter((_, i) => i !== index);
+      setFormData(prev => ({
+        ...prev,
+        features: newFeatures
+      }));
     }
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     
+    if (!formData.title.trim() || !formData.description.trim() || !formData.client.trim()) {
+      alert('Por favor, preencha os campos obrigatórios.');
+      return;
+    }
+
+    setIsSubmitting(true);
     try {
-      if (editingProject) {
-        await contentService.updateProject(editingProject.id, formData);
-      } else {
-        await contentService.createProject(formData);
-      }
-      
-      setShowModal(false);
-      setEditingProject(null);
-      resetForm();
-      fetchProjects();
-    } catch (error) {
-      console.error('Erro ao salvar projeto:', error);
+      const submitData = {
+        ...formData,
+        features: formData.features.filter(f => f.trim() !== ''),
+        order: projects.length + 1,
+        isActive: true
+      };
+
+      await contentService.createProject(submitData);
+      await fetchProjects();
+      handleCloseModal();
+      alert('Projeto criado com sucesso!');
+    } catch (err: any) {
+      alert('Erro ao criar projeto: ' + err.message);
+    } finally {
+      setIsSubmitting(false);
     }
-  };
-
-  const handleEdit = (project: Project) => {
-    setEditingProject(project);
-    setFormData({
-      title: project.title,
-      description: project.description || '',
-      client: project.client || '',
-      location: project.location || '',
-      category: project.category || 'commercial',
-      completedAt: project.completedAt || '',
-      order: project.order,
-      isActive: project.isActive,
-    });
-    setShowModal(true);
-  };
-
-  const handleDelete = async (id: string) => {
-    if (window.confirm('Tem certeza que deseja excluir este projeto?')) {
-      try {
-        await contentService.deleteProject(id);
-        fetchProjects();
-      } catch (error) {
-        console.error('Erro ao excluir projeto:', error);
-      }
-    }
-  };
-
-  const resetForm = () => {
-    setFormData({
-      title: '',
-      description: '',
-      client: '',
-      location: '',
-      category: 'commercial',
-      completedAt: '',
-      order: 0,
-      isActive: true,
-    });
-  };
-
-  const openCreateModal = () => {
-    setEditingProject(null);
-    resetForm();
-    setShowModal(true);
-  };
-
-  const closeModal = () => {
-    setShowModal(false);
-    setEditingProject(null);
-    resetForm();
   };
 
   if (loading) {
     return (
       <ProjectsContainer>
-        <div style={{ textAlign: 'center', padding: '50px' }}>
-          Carregando projetos...
+        <LoadingState>Carregando projetos...</LoadingState>
+      </ProjectsContainer>
+    );
+  }
+
+  if (error) {
+    return (
+      <ProjectsContainer>
+        <div style={{ color: 'red', textAlign: 'center', padding: '50px' }}>
+          Erro: {error}
         </div>
       </ProjectsContainer>
     );
@@ -468,210 +548,237 @@ const Projects: React.FC = () => {
   return (
     <ProjectsContainer>
       <Header>
-        <Title>Gestão de Projetos</Title>
-        <AddButton onClick={openCreateModal}>
-          <FaPlus />
+        <Title>Gerenciar Projetos</Title>
+        <AddButton onClick={() => setShowCreateForm(true)}>
+          ➕
           Novo Projeto
         </AddButton>
       </Header>
 
-      {projects.length === 0 ? (
-        <EmptyState>
-          <h3>Nenhum projeto cadastrado</h3>
-          <p>Clique em "Novo Projeto" para começar</p>
-        </EmptyState>
-      ) : (
-        <ProjectsGrid>
-          {projects.map((project) => (
+      <ProjectsGrid>
+        {projects.length > 0 ? (
+          projects.map((project, index) => (
             <ProjectCard
               key={project.id}
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.3 }}
+              transition={{ duration: 0.3, delay: index * 0.1 }}
             >
               <ProjectHeader>
-                <div>
-                  <ProjectTitle>{project.title}</ProjectTitle>
-                  {project.client && (
-                    <p style={{ color: '#64748b', fontSize: '14px' }}>
-                      Cliente: {project.client}
-                    </p>
-                  )}
-                </div>
-                <ActionButtons>
-                  <ActionButton $variant="view" title="Visualizar">
-                    <FaEye />
-                  </ActionButton>
-                  <ActionButton $variant="edit" title="Editar" onClick={() => handleEdit(project)}>
-                    <FaEdit />
-                  </ActionButton>
-                  <ActionButton $variant="delete" title="Excluir" onClick={() => handleDelete(project.id)}>
-                    <FaTrash />
-                  </ActionButton>
-                </ActionButtons>
+                <ProjectTitle>{project.title}</ProjectTitle>
+                <ProjectStatus $active={project.isActive}>
+                  {project.isActive ? '✅' : '❌'}
+                  {project.isActive ? 'Ativo' : 'Inativo'}
+                </ProjectStatus>
               </ProjectHeader>
 
-              {project.description && (
-                <ProjectDescription>{project.description}</ProjectDescription>
-              )}
+              <ProjectDescription>
+                {project.description}
+              </ProjectDescription>
 
               <ProjectMeta>
                 <MetaItem>
-                  <span>📍</span>
-                  {project.location || 'Local não informado'}
+                  <MetaLabel>Cliente</MetaLabel>
+                  <MetaValue>{project.client}</MetaValue>
                 </MetaItem>
-                
                 <MetaItem>
-                  <span>🏗️</span>
-                  <CategoryBadge $category={project.category || 'commercial'}>
-                    {getCategoryIcon(project.category || 'commercial')}
-                    {' '}
-                    {project.category === 'residential' ? 'Residencial' :
-                     project.category === 'commercial' ? 'Comercial' :
-                     project.category === 'industrial' ? 'Industrial' : 'Comercial'}
+                  <MetaLabel>Localização</MetaLabel>
+                  <MetaValue>{project.location}</MetaValue>
+                </MetaItem>
+                <MetaItem>
+                  <MetaLabel>Categoria</MetaLabel>
+                  <CategoryBadge $category={project.category}>
+                    {getCategoryIcon(project.category)}
+                    {getCategoryLabel(project.category)}
                   </CategoryBadge>
                 </MetaItem>
-
-                {project.completedAt && (
-                  <MetaItem>
-                    <span>📅</span>
-                    Concluído em: {project.completedAt}
-                  </MetaItem>
-                )}
+                <MetaItem>
+                  <MetaLabel>Concluído em</MetaLabel>
+                  <MetaValue>
+                    {new Date(project.completedAt).toLocaleDateString('pt-BR')}
+                  </MetaValue>
+                </MetaItem>
               </ProjectMeta>
 
-              <div style={{ 
-                display: 'flex', 
-                justifyContent: 'space-between', 
-                alignItems: 'center',
-                paddingTop: '16px',
-                borderTop: '1px solid #f1f5f9'
-              }}>
-                <ProjectStatus $isActive={project.isActive}>
-                  {project.isActive ? 'Ativo' : 'Inativo'}
-                </ProjectStatus>
-                <span style={{ color: '#64748b', fontSize: '14px' }}>
-                  Ordem: {project.order}
-                </span>
-              </div>
+              {project.features && project.features.length > 0 && (
+                <ProjectFeatures>
+                  <FeatureList>
+                    {project.features.slice(0, 3).map((feature, idx) => (
+                      <FeatureItem key={idx}>{feature}</FeatureItem>
+                    ))}
+                    {project.features.length > 3 && (
+                      <FeatureItem>+{project.features.length - 3} mais</FeatureItem>
+                    )}
+                  </FeatureList>
+                </ProjectFeatures>
+              )}
+
+              <ProjectActions>
+                <ActionButton
+                  $variant="view"
+                  title="Visualizar"
+                  onClick={() => navigate(`/admin/projects/${project.id}`)}
+                >
+                  👁️
+                </ActionButton>
+                <ActionButton
+                  $variant="edit"
+                  title="Editar"
+                  onClick={() => navigate(`/admin/projects/${project.id}/edit`)}
+                >
+                  ✏️
+                </ActionButton>
+                <ActionButton
+                  $variant="delete"
+                  title="Excluir"
+                  onClick={() => handleDeleteProject(project.id)}
+                >
+                  🗑️
+                </ActionButton>
+              </ProjectActions>
             </ProjectCard>
-          ))}
-        </ProjectsGrid>
-      )}
-
-      <AnimatePresence>
-        {showModal && (
-          <Modal
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            onClick={closeModal}
-          >
-            <ModalContent onClick={(e) => e.stopPropagation()}>
-              <ModalHeader>
-                <ModalTitle>
-                  {editingProject ? 'Editar Projeto' : 'Novo Projeto'}
-                </ModalTitle>
-                <CloseButton onClick={closeModal}>
-                  <FaTimes />
-                </CloseButton>
-              </ModalHeader>
-
-              <Form onSubmit={handleSubmit}>
-                <FormGroup>
-                  <Label>Título *</Label>
-                  <Input
-                    type="text"
-                    value={formData.title}
-                    onChange={(e) => setFormData(prev => ({ ...prev, title: e.target.value }))}
-                    required
-                  />
-                </FormGroup>
-
-                <FormGroup>
-                  <Label>Cliente</Label>
-                  <Input
-                    type="text"
-                    value={formData.client}
-                    onChange={(e) => setFormData(prev => ({ ...prev, client: e.target.value }))}
-                    placeholder="Nome do cliente"
-                  />
-                </FormGroup>
-
-                <FormGroup>
-                  <Label>Localização</Label>
-                  <Input
-                    type="text"
-                    value={formData.location}
-                    onChange={(e) => setFormData(prev => ({ ...prev, location: e.target.value }))}
-                    placeholder="Cidade, Estado"
-                  />
-                </FormGroup>
-
-                <FormGroup>
-                  <Label>Categoria</Label>
-                  <Select
-                    value={formData.category}
-                    onChange={(e) => setFormData(prev => ({ ...prev, category: e.target.value }))}
-                  >
-                    <option value="residential">Residencial</option>
-                    <option value="commercial">Comercial</option>
-                    <option value="industrial">Industrial</option>
-                  </Select>
-                </FormGroup>
-
-                <FormGroup>
-                  <Label>Descrição</Label>
-                  <Textarea
-                    value={formData.description}
-                    onChange={(e) => setFormData(prev => ({ ...prev, description: e.target.value }))}
-                    placeholder="Descrição detalhada do projeto"
-                  />
-                </FormGroup>
-
-                <FormGroup>
-                  <Label>Data de Conclusão</Label>
-                  <Input
-                    type="date"
-                    value={formData.completedAt}
-                    onChange={(e) => setFormData(prev => ({ ...prev, completedAt: e.target.value }))}
-                  />
-                </FormGroup>
-
-                <FormGroup>
-                  <Label>Ordem</Label>
-                  <Input
-                    type="number"
-                    value={formData.order}
-                    onChange={(e) => setFormData(prev => ({ ...prev, order: parseInt(e.target.value) || 0 }))}
-                    min="0"
-                  />
-                </FormGroup>
-
-                <FormGroup>
-                  <Label>
-                    <input
-                      type="checkbox"
-                      checked={formData.isActive}
-                      onChange={(e) => setFormData(prev => ({ ...prev, isActive: e.target.checked }))}
-                    />
-                    {' '}Projeto Ativo
-                  </Label>
-                </FormGroup>
-
-                <FormActions>
-                  <Button type="button" $variant="secondary" onClick={closeModal}>
-                    Cancelar
-                  </Button>
-                  <Button type="submit" $variant="primary">
-                    {editingProject ? 'Atualizar' : 'Criar'} Projeto
-                  </Button>
-                </FormActions>
-              </Form>
-            </ModalContent>
-          </Modal>
+          ))
+        ) : (
+          <EmptyState>
+            <h3>Nenhum projeto encontrado</h3>
+            <p>Clique em "Novo Projeto" para começar a adicionar projetos.</p>
+          </EmptyState>
         )}
-      </AnimatePresence>
+      </ProjectsGrid>
+
+      {showCreateForm && (
+        <Modal onClick={handleCloseModal}>
+          <ModalContent onClick={(e) => e.stopPropagation()}>
+            <ModalHeader>
+              <ModalTitle>Novo Projeto</ModalTitle>
+              <CloseButton onClick={handleCloseModal}>×</CloseButton>
+            </ModalHeader>
+
+            <Form onSubmit={handleSubmit}>
+              <FormGroup>
+                <Label htmlFor="title">Título *</Label>
+                <Input
+                  id="title"
+                  name="title"
+                  type="text"
+                  value={formData.title}
+                  onChange={handleInputChange}
+                  placeholder="Digite o título do projeto"
+                  required
+                />
+              </FormGroup>
+
+              <FormGroup>
+                <Label htmlFor="client">Cliente *</Label>
+                <Input
+                  id="client"
+                  name="client"
+                  type="text"
+                  value={formData.client}
+                  onChange={handleInputChange}
+                  placeholder="Nome do cliente"
+                  required
+                />
+              </FormGroup>
+
+              <FormGroup>
+                <Label htmlFor="location">Localização</Label>
+                <Input
+                  id="location"
+                  name="location"
+                  type="text"
+                  value={formData.location}
+                  onChange={handleInputChange}
+                  placeholder="Local do projeto"
+                />
+              </FormGroup>
+
+              <FormGroup>
+                <Label htmlFor="category">Categoria</Label>
+                <Select
+                  id="category"
+                  name="category"
+                  value={formData.category}
+                  onChange={handleInputChange}
+                >
+                  <option value="residential">Residencial</option>
+                  <option value="commercial">Comercial</option>
+                  <option value="industrial">Industrial</option>
+                </Select>
+              </FormGroup>
+
+              <FormGroup>
+                <Label htmlFor="completedAt">Data de Conclusão</Label>
+                <Input
+                  id="completedAt"
+                  name="completedAt"
+                  type="date"
+                  value={formData.completedAt}
+                  onChange={handleInputChange}
+                />
+              </FormGroup>
+
+              <FormGroup>
+                <Label htmlFor="description">Descrição *</Label>
+                <TextArea
+                  id="description"
+                  name="description"
+                  value={formData.description}
+                  onChange={handleInputChange}
+                  placeholder="Descrição detalhada do projeto"
+                  required
+                />
+              </FormGroup>
+
+              <FormGroup>
+                <Label>Características do Projeto</Label>
+                {formData.features.map((feature, index) => (
+                  <div key={index} style={{ display: 'flex', gap: '8px', marginBottom: '8px' }}>
+                    <Input
+                      type="text"
+                      value={feature}
+                      onChange={(e) => handleFeatureChange(index, e.target.value)}
+                      placeholder={`Característica ${index + 1}`}
+                      style={{ flex: 1 }}
+                    />
+                    {formData.features.length > 1 && (
+                      <Button
+                        type="button"
+                        onClick={() => removeFeature(index)}
+                        style={{ 
+                          background: '#ef4444', 
+                          color: 'white',
+                          width: '40px',
+                          padding: '8px'
+                        }}
+                      >
+                        🗑️
+                      </Button>
+                    )}
+                  </div>
+                ))}
+                <Button
+                  type="button"
+                  onClick={addFeature}
+                  variant="secondary"
+                  style={{ alignSelf: 'flex-start', marginTop: '8px' }}
+                >
+                  ➕ Adicionar Característica
+                </Button>
+              </FormGroup>
+
+              <ButtonGroup>
+                <Button type="button" onClick={handleCloseModal} variant="secondary">
+                  Cancelar
+                </Button>
+                <Button type="submit" variant="primary" disabled={isSubmitting}>
+                  {isSubmitting ? 'Criando...' : 'Criar Projeto'}
+                </Button>
+              </ButtonGroup>
+            </Form>
+          </ModalContent>
+        </Modal>
+      )}
     </ProjectsContainer>
   );
 };

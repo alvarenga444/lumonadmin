@@ -1,7 +1,8 @@
 import React, { useEffect, useState } from 'react';
 import styled from 'styled-components';
 import { motion } from 'framer-motion';
-import { FaUsers, FaFileAlt, FaImages, FaEye, FaEdit, FaTrash } from 'react-icons/fa';
+import { useNavigate } from 'react-router-dom';
+
 import { contentService } from '../../services/api';
 
 const DashboardContainer = styled.div`
@@ -70,6 +71,30 @@ const SectionTitle = styled.h2`
   margin-bottom: ${({ theme }) => theme.spacing.lg};
 `;
 
+const SectionHeader = styled.div`
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: ${({ theme }) => theme.spacing.lg};
+`;
+
+const AddButton = styled.button`
+  background: ${({ theme }) => theme.colors.primary};
+  color: ${({ theme }) => theme.colors.textInverse};
+  border: none;
+  padding: ${({ theme }) => theme.spacing.sm} ${({ theme }) => theme.spacing.md};
+  border-radius: ${({ theme }) => theme.borderRadius.md};
+  font-size: ${({ theme }) => theme.typography.fontSizes.sm};
+  font-weight: ${({ theme }) => theme.typography.fontWeights.medium};
+  cursor: pointer;
+  transition: ${({ theme }) => theme.transitions.fast};
+  
+  &:hover {
+    background: ${({ theme }) => theme.colors.primaryDark};
+    transform: translateY(-1px);
+  }
+`;
+
 const Table = styled.table`
   width: 100%;
   border-collapse: collapse;
@@ -126,6 +151,7 @@ const EmptyState = styled.div`
 `;
 
 const Dashboard: React.FC = () => {
+  const navigate = useNavigate();
   const [stats, setStats] = useState({
     users: 0,
     services: 0,
@@ -173,25 +199,25 @@ const Dashboard: React.FC = () => {
 
   const statsData = [
     {
-      icon: <FaUsers />,
+      icon: '👥',
       color: '#3b82f6',
       number: stats.users.toString(),
       label: 'Usuários Ativos',
     },
     {
-      icon: <FaFileAlt />,
+      icon: '📄',
       color: '#10b981',
       number: stats.services.toString(),
       label: 'Serviços',
     },
     {
-      icon: <FaImages />,
+      icon: '🖼️',
       color: '#f59e0b',
       number: stats.projects.toString(),
       label: 'Projetos',
     },
     {
-      icon: <FaEye />,
+      icon: '👁️',
       color: '#8b5cf6',
       number: stats.views.toString(),
       label: 'Visualizações',
@@ -230,7 +256,12 @@ const Dashboard: React.FC = () => {
       </DashboardContainer>
 
       <RecentSection>
-        <SectionTitle>Serviços Recentes</SectionTitle>
+        <SectionHeader>
+          <SectionTitle>Serviços Recentes</SectionTitle>
+          <AddButton onClick={() => navigate('/admin/services/new')}>
+            + Novo Serviço
+          </AddButton>
+        </SectionHeader>
         {recentServices.length > 0 ? (
           <Table>
             <thead>
@@ -249,13 +280,13 @@ const Dashboard: React.FC = () => {
                   <Td>{new Date(service.updatedAt).toLocaleDateString('pt-BR')}</Td>
                   <Td>
                     <ActionButton $variant="view" title="Visualizar">
-                      <FaEye />
+                      👁️
                     </ActionButton>
                     <ActionButton $variant="edit" title="Editar">
-                      <FaEdit />
+                      ✏️
                     </ActionButton>
                     <ActionButton $variant="delete" title="Excluir">
-                      <FaTrash />
+                      🗑️
                     </ActionButton>
                   </Td>
                 </tr>
@@ -268,7 +299,12 @@ const Dashboard: React.FC = () => {
       </RecentSection>
 
       <RecentSection>
-        <SectionTitle>Projetos Recentes</SectionTitle>
+        <SectionHeader>
+          <SectionTitle>Projetos Recentes</SectionTitle>
+          <AddButton onClick={() => navigate('/admin/projects/new')}>
+            + Novo Projeto
+          </AddButton>
+        </SectionHeader>
         {recentProjects.length > 0 ? (
           <Table>
             <thead>
@@ -289,13 +325,13 @@ const Dashboard: React.FC = () => {
                   <Td>{new Date(project.updatedAt).toLocaleDateString('pt-BR')}</Td>
                   <Td>
                     <ActionButton $variant="view" title="Visualizar">
-                      <FaEye />
+                      👁️
                     </ActionButton>
                     <ActionButton $variant="edit" title="Editar">
-                      <FaEdit />
+                      ✏️
                     </ActionButton>
                     <ActionButton $variant="delete" title="Excluir">
-                      <FaTrash />
+                      🗑️
                     </ActionButton>
                   </Td>
                 </tr>

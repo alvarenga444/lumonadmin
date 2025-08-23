@@ -27,8 +27,10 @@ api.interceptors.request.use(
 api.interceptors.response.use(
   (response) => response,
   (error) => {
+    console.log('Interceptor de erro acionado:', error.response?.status, error.config?.url);
+    
     if (error.response?.status === 401) {
-      // Token expirado ou inválido
+      console.log('Erro 401 detectado, removendo token...');
       localStorage.removeItem('admin_token');
       window.location.href = '/login';
     }
@@ -39,11 +41,31 @@ api.interceptors.response.use(
 // Serviços de autenticação
 export const authService = {
   login: async (email: string, password: string) => {
+    console.log('Tentando fazer login...');
     const response = await api.post('/auth/login', { email, password });
-    return response.data;
+    const data = response.data;
+    
+    console.log('Resposta da API:', data);
+    console.log('access_token presente:', !!data.access_token);
+    console.log('access_token valor:', data.access_token ? data.access_token.substring(0, 20) + '...' : 'undefined');
+    console.log('user presente:', !!data.user);
+    
+    // Salvar token e usuário no localStorage
+    if (data.access_token) {
+      console.log('Salvando token no localStorage...');
+      localStorage.setItem('admin_token', data.access_token);
+      localStorage.setItem('admin_user', JSON.stringify(data.user));
+      console.log('Token salvo com sucesso no localStorage');
+    } else {
+      console.error('access_token não encontrado na resposta!');
+      throw new Error('Token de acesso não recebido da API');
+    }
+    
+    return data;
   },
   
   logout: () => {
+    console.log('Logout: removendo token e usuário...');
     localStorage.removeItem('admin_token');
     localStorage.removeItem('admin_user');
   },
@@ -57,24 +79,38 @@ export const authService = {
 // Serviços de conteúdo
 export const contentService = {
   // Serviços
-  getServices: () => api.get('/content/services'),
-  createService: (data: any) => api.post('/content/services', data),
-  updateService: (id: string, data: any) => api.put(`/content/services/${id}`, data),
-  deleteService: (id: string) => api.delete(`/content/services/${id}`),
+  getServices: () => api.get('/content/admin/services'),
+  createService: (data: any) => api.post('/content/admin/services', data),
+  updateService: (id: string, data: any) => api.patch(`/content/admin/services/${id}`, data),
+  deleteService: (id: string) => api.delete(`/content/admin/services/${id}`),
   
   // Projetos
-  getProjects: () => api.get('/content/projects'),
-  createProject: (data: any) => api.post('/content/projects', data),
-  updateProject: (id: string, data: any) => api.put(`/content/projects/${id}`, data),
-  deleteProject: (id: string) => api.delete(`/content/projects/${id}`),
+  getProjects: () => api.get('/content/admin/projects'),
+  createProject: (data: any) => api.post('/content/admin/projects', data),
+  updateProject: (id: string, data: any) => api.patch(`/content/admin/projects/${id}`, data),
+  deleteProject: (id: string) => api.delete(`/content/admin/projects/${id}`),
   
   // Informações de contato
-  getContactInfo: () => api.get('/content/contact-info'),
-  updateContactInfo: (data: any) => api.put('/content/contact-info', data),
+  getContactInfo: () => api.get('/content/admin/contact'),
+  createContactInfo: (data: any) => api.post('/content/admin/contact', { key: data.key, value: data.value, label: data.label }),
+  updateContactInfo: (data: any) => api.patch('/content/admin/contact', data),
+  deleteContactInfo: (id: string) => api.delete(`/content/admin/contact/${id}`),
   
   // Conteúdo geral
   getGeneralContent: () => api.get('/content/general'),
   updateGeneralContent: (data: any) => api.put('/content/general', data),
+  
+  // Configurações do site
+  getSiteConfigs: () => api.get('/site-config/admin/all'),
+  updateSiteConfig: (id: string, data: any) => api.patch(`/site-config/admin/${id}`, data),
+  updateSiteConfigByKey: (key: string, value: string) => api.patch(`/site-config/admin/key/${key}`, { value }),
+  
+  // Upload de logo
+  uploadLogo: (formData: FormData) => api.post('/uploads/logo', formData, {
+    headers: {
+      'Content-Type': 'multipart/form-data',
+    },
+  }),
 };
 
 // Serviços de upload
