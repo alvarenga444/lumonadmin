@@ -121,7 +121,7 @@ const ActionButton = styled.button<{ $variant: 'edit' | 'delete' | 'view' }>`
         case 'edit': return theme.colors.warning + '10';
         case 'delete': return theme.colors.error + '10';
         case 'view': return theme.colors.info + '10';
-        default: theme.colors.bgSecondary;
+        default: return theme.colors.bgSecondary;
       }
     }};
   }
