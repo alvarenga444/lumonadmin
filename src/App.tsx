@@ -12,6 +12,7 @@ import Services from './pages/Services';
 import Projects from './pages/Projects';
 import Contacts from './pages/Contacts';
 import SiteConfig from './pages/SiteConfig';
+import Company from './pages/Company';
 
 // Configuração do React Query
 const queryClient = new QueryClient({
@@ -145,6 +146,16 @@ const App: React.FC = () => {
                   <ProtectedRoute>
                     <Layout title="Gerenciar Usuários">
                       <div>Página de Usuários (em desenvolvimento)</div>
+                    </Layout>
+                  </ProtectedRoute>
+                } 
+              />
+              <Route 
+                path="/admin/company" 
+                element={
+                  <ProtectedRoute>
+                    <Layout title="Empresa">
+                      <Company />
                     </Layout>
                   </ProtectedRoute>
                 } 
