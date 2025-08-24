@@ -25,6 +25,7 @@ export const GlobalStyles = createGlobalStyle`
     color: #1e293b;
     overflow-x: hidden;
     width: 100%;
+    line-height: 1.6;
   }
 
   code {
@@ -37,11 +38,13 @@ export const GlobalStyles = createGlobalStyle`
     border: none;
     outline: none;
     font-family: inherit;
+    font-size: inherit;
   }
 
   input, textarea, select {
     font-family: inherit;
     outline: none;
+    font-size: inherit;
   }
 
   a {
@@ -88,6 +91,33 @@ export const GlobalStyles = createGlobalStyle`
     }
   }
   
+  /* Grid responsivo */
+  .grid-2 {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 1.5rem;
+    
+    @media (max-width: 768px) {
+      grid-template-columns: 1fr;
+      gap: 1rem;
+    }
+  }
+  
+  .grid-3 {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1.5rem;
+    
+    @media (max-width: 1024px) {
+      grid-template-columns: repeat(2, 1fr);
+    }
+    
+    @media (max-width: 768px) {
+      grid-template-columns: 1fr;
+      gap: 1rem;
+    }
+  }
+  
   /* Scrollbar personalizada */
   ::-webkit-scrollbar {
     width: 8px;
@@ -104,5 +134,25 @@ export const GlobalStyles = createGlobalStyle`
   
   ::-webkit-scrollbar-thumb:hover {
     background: #a8a8a8;
+  }
+  
+  /* Melhorias para formulários */
+  form {
+    width: 100%;
+  }
+  
+  /* Melhorias para modais */
+  .modal-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(0, 0, 0, 0.5);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 1000;
+    padding: 20px;
   }
 `;

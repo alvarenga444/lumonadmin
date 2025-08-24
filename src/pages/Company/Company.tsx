@@ -149,69 +149,65 @@ const CompanyPage: React.FC = () => {
 
       {/* Formulário */}
       {showForm && (
-        <FormOverlay>
+        <Modal>
           <FormContainer>
-            <FormHeader>
-              <h3>{editingItem ? 'Editar Item' : 'Adicionar Item'}</h3>
-              <CloseButton onClick={() => {
-                setShowForm(false);
-                setEditingItem(null);
-                setFormData({ type: 'values', title: '', description: '', year: undefined, order: 0 });
-              }}>
-                <FaTimes />
-              </CloseButton>
-            </FormHeader>
-            
-            <Form onSubmit={handleSubmit}>
+            <FormTitle>Adicionar Item</FormTitle>
+            <form onSubmit={handleSubmit}>
               <FormGroup>
-                <Label>Tipo</Label>
-                <Select
+                <FormLabel>Tipo</FormLabel>
+                <FormSelect
                   value={formData.type}
-                  onChange={(e) => setFormData({ ...formData, type: e.target.value as CompanyContent['type'] })}
+                  onChange={(e) => setFormData({ ...formData, type: e.target.value as any })}
+                  required
                 >
+                  <option value="history">História</option>
                   <option value="values">Valores</option>
                   <option value="timeline">Trajetória</option>
-                  <option value="history">História</option>
-                </Select>
+                </FormSelect>
               </FormGroup>
 
               <FormGroup>
-                <Label>Título</Label>
-                <Input
+                <FormLabel>Título</FormLabel>
+                <FormInput
                   type="text"
                   value={formData.title}
                   onChange={(e) => setFormData({ ...formData, title: e.target.value })}
+                  placeholder="Digite o título"
                   required
                 />
               </FormGroup>
 
               <FormGroup>
-                <Label>Descrição</Label>
-                <Textarea
-                  value={formData.description}
+                <FormLabel>Descrição</FormLabel>
+                <FormTextarea
+                  value={formData.description || ''}
                   onChange={(e) => setFormData({ ...formData, description: e.target.value })}
-                  rows={3}
+                  placeholder="Digite a descrição"
+                  required
                 />
               </FormGroup>
 
               {formData.type === 'timeline' && (
                 <FormGroup>
-                  <Label>Ano</Label>
-                  <Input
+                  <FormLabel>Ano</FormLabel>
+                  <FormInput
                     type="number"
                     value={formData.year || ''}
-                    onChange={(e) => setFormData({ ...formData, year: parseInt(e.target.value) || undefined })}
+                    onChange={(e) => setFormData({ ...formData, year: parseInt(e.target.value) })}
+                    placeholder="Digite o ano"
                     required
                   />
                 </FormGroup>
               )}
 
               <FormGroup>
-                <Label>Ordem</Label>
-                <Input
+                <FormLabel>Ordem</FormLabel>
+                <FormInput
                   type="number"
                   value={formData.order}
-                  onChange={(e) => setFormData({ ...formData, order: parseInt(e.target.value) || 0 })}
+                  onChange={(e) => setFormData({ ...formData, order: parseInt(e.target.value) })}
+                  placeholder="Digite a ordem"
+                  required
                 />
               </FormGroup>
 
@@ -219,17 +215,13 @@ const CompanyPage: React.FC = () => {
                 <SaveButton type="submit">
                   <FaSave /> Salvar
                 </SaveButton>
-                <CancelButton type="button" onClick={() => {
-                  setShowForm(false);
-                  setEditingItem(null);
-                  setFormData({ type: 'values', title: '', description: '', year: undefined, order: 0 });
-                }}>
+                <CancelButton type="button" onClick={() => setShowForm(false)}>
                   Cancelar
                 </CancelButton>
               </FormActions>
-            </Form>
+            </form>
           </FormContainer>
-        </FormOverlay>
+        </Modal>
       )}
 
       {/* Seção História */}
@@ -484,7 +476,7 @@ const ImageCard = styled.div`
 
 const ValuesGrid = styled.div`
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  grid-template-columns: repeat(2, 1fr);
   gap: 1.5rem;
   
   @media (max-width: 768px) {
@@ -494,27 +486,37 @@ const ValuesGrid = styled.div`
 `;
 
 const ValueCard = styled.div`
+  background: white;
   padding: 1.5rem;
-  border: 1px solid #e0e0e0;
   border-radius: 0.5rem;
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-start;
-  gap: 1rem;
+  box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+  border: 1px solid #e2e8f0;
+  position: relative;
+  
+  @media (max-width: 768px) {
+    padding: 1rem;
+  }
 `;
 
 const ValueContent = styled.div`
-  flex: 1;
-  
   h4 {
-    margin: 0 0 0.5rem 0;
+    font-size: 1.2rem;
+    margin-bottom: 0.8rem;
     color: #333;
+    
+    @media (max-width: 768px) {
+      font-size: 1.1rem;
+      margin-bottom: 0.6rem;
+    }
   }
   
   p {
-    margin: 0;
     color: #666;
-    line-height: 1.6;
+    line-height: 1.5;
+    
+    @media (max-width: 768px) {
+      font-size: 0.9rem;
+    }
   }
 `;
 
@@ -567,20 +569,37 @@ const Year = styled.div`
 `;
 
 const ActionButtons = styled.div`
+  position: absolute;
+  top: 1rem;
+  right: 1rem;
   display: flex;
   gap: 0.5rem;
+  
+  @media (max-width: 768px) {
+    top: 0.8rem;
+    right: 0.8rem;
+  }
 `;
 
 const EditButton = styled.button`
   background: #28a745;
   color: white;
   border: none;
-  padding: 0.5rem;
+  width: 32px;
+  height: 32px;
   border-radius: 0.25rem;
   cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   
   &:hover {
     background: #218838;
+  }
+  
+  @media (max-width: 768px) {
+    width: 28px;
+    height: 28px;
   }
 `;
 
@@ -588,12 +607,21 @@ const DeleteButton = styled.button`
   background: #dc3545;
   color: white;
   border: none;
-  padding: 0.5rem;
+  width: 32px;
+  height: 32px;
   border-radius: 0.25rem;
   cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   
   &:hover {
     background: #c82333;
+  }
+  
+  @media (max-width: 768px) {
+    width: 28px;
+    height: 28px;
   }
 `;
 
@@ -624,7 +652,7 @@ const UploadButton = styled.div`
   }
 `;
 
-const FormOverlay = styled.div`
+const Modal = styled.div`
   position: fixed;
   top: 0;
   left: 0;
@@ -645,55 +673,39 @@ const FormContainer = styled.div`
   width: 90vw;
   max-height: 90vh;
   overflow-y: auto;
+  padding: 2rem;
   
   @media (max-width: 768px) {
     width: 95vw;
     max-height: 95vh;
+    padding: 1.5rem;
   }
-`;
-
-const FormHeader = styled.div`
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 1.5rem;
   
-  h3 {
-    margin: 0;
-    color: #333;
+  @media (max-width: 480px) {
+    padding: 1rem;
   }
 `;
 
-const CloseButton = styled.button`
-  background: none;
-  border: none;
-  font-size: 1.5rem;
-  cursor: pointer;
-  color: #666;
-  
-  &:hover {
-    color: #333;
-  }
-`;
-
-const Form = styled.form`
-  display: flex;
-  flex-direction: column;
-  gap: 1rem;
+const FormTitle = styled.h3`
+  margin: 0 0 1.5rem 0;
+  color: #333;
+  text-align: center;
 `;
 
 const FormGroup = styled.div`
   display: flex;
   flex-direction: column;
   gap: 0.5rem;
+  margin-bottom: 1rem;
 `;
 
-const Label = styled.label`
+const FormLabel = styled.label`
   font-weight: 500;
   color: #333;
+  font-size: 0.9rem;
 `;
 
-const Input = styled.input`
+const FormInput = styled.input`
   padding: 0.75rem;
   border: 1px solid #ddd;
   border-radius: 0.25rem;
@@ -706,7 +718,7 @@ const Input = styled.input`
   }
 `;
 
-const Select = styled.select`
+const FormSelect = styled.select`
   padding: 0.75rem;
   border: 1px solid #ddd;
   border-radius: 0.25rem;
@@ -719,12 +731,13 @@ const Select = styled.select`
   }
 `;
 
-const Textarea = styled.textarea`
+const FormTextarea = styled.textarea`
   padding: 0.75rem;
   border: 1px solid #ddd;
   border-radius: 0.25rem;
   font-size: 1rem;
   resize: vertical;
+  min-height: 80px; /* Ensure minimum height for textarea */
   
   &:focus {
     outline: none;
@@ -736,7 +749,14 @@ const Textarea = styled.textarea`
 const FormActions = styled.div`
   display: flex;
   gap: 1rem;
-  margin-top: 1rem;
+  justify-content: flex-end;
+  margin-top: 2rem;
+  
+  @media (max-width: 480px) {
+    flex-direction: column;
+    gap: 0.8rem;
+    margin-top: 1.5rem;
+  }
 `;
 
 const SaveButton = styled.button`
@@ -744,14 +764,22 @@ const SaveButton = styled.button`
   color: white;
   border: none;
   padding: 0.75rem 1.5rem;
-  border-radius: 0.25rem;
+  border-radius: 0.5rem;
   cursor: pointer;
   display: flex;
   align-items: center;
   gap: 0.5rem;
+  font-size: 1rem;
+  font-weight: 600;
   
   &:hover {
     background: #218838;
+  }
+  
+  @media (max-width: 480px) {
+    width: 100%;
+    justify-content: center;
+    padding: 0.8rem;
   }
 `;
 
@@ -760,11 +788,17 @@ const CancelButton = styled.button`
   color: white;
   border: none;
   padding: 0.75rem 1.5rem;
-  border-radius: 0.25rem;
+  border-radius: 0.5rem;
   cursor: pointer;
+  font-size: 1rem;
   
   &:hover {
     background: #5a6268;
+  }
+  
+  @media (max-width: 480px) {
+    width: 100%;
+    padding: 0.8rem;
   }
 `;
 
