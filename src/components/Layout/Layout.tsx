@@ -8,6 +8,8 @@ import { useAuth } from '../../contexts/AuthContext';
 const LayoutContainer = styled.div`
   display: flex;
   min-height: 100vh;
+  width: 100%;
+  overflow-x: hidden;
 `;
 
 const Sidebar = styled(motion.aside)<{ $isOpen: boolean }>`
@@ -17,6 +19,7 @@ const Sidebar = styled(motion.aside)<{ $isOpen: boolean }>`
   transition: ${({ theme }) => theme.transitions.normal};
   overflow: hidden;
   z-index: 1000;
+  flex-shrink: 0;
   
   @media (max-width: ${({ theme }) => theme.breakpoints.md}) {
     position: fixed;
@@ -24,6 +27,7 @@ const Sidebar = styled(motion.aside)<{ $isOpen: boolean }>`
     top: 0;
     height: 100vh;
     transform: translateX(${({ $isOpen }) => ($isOpen ? '0' : '-100%')});
+    width: 280px;
   }
 `;
 
@@ -114,6 +118,9 @@ const MainContent = styled.main`
   flex: 1;
   background: ${({ theme }) => theme.colors.bgSecondary};
   overflow-y: auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
 `;
 
 const Header = styled.header`
@@ -124,6 +131,11 @@ const Header = styled.header`
   align-items: center;
   justify-content: space-between;
   box-shadow: ${({ theme }) => theme.shadow};
+  flex-shrink: 0;
+  
+  @media (max-width: ${({ theme }) => theme.breakpoints.md}) {
+    padding: ${({ theme }) => theme.spacing.md};
+  }
 `;
 
 const HeaderLeft = styled.div`
@@ -187,6 +199,15 @@ const LogoutButton = styled.button`
 
 const Content = styled.div`
   padding: ${({ theme }) => theme.spacing.xl};
+  flex: 1;
+  
+  @media (max-width: ${({ theme }) => theme.breakpoints.md}) {
+    padding: ${({ theme }) => theme.spacing.md};
+  }
+  
+  @media (max-width: ${({ theme }) => theme.breakpoints.sm}) {
+    padding: ${({ theme }) => theme.spacing.sm};
+  }
 `;
 
 const Overlay = styled(motion.div)`

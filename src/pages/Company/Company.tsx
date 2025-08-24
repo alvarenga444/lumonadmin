@@ -370,6 +370,15 @@ const Container = styled.div`
   padding: 2rem;
   max-width: 1200px;
   margin: 0 auto;
+  width: 100%;
+  
+  @media (max-width: 768px) {
+    padding: 1rem;
+  }
+  
+  @media (max-width: 480px) {
+    padding: 0.5rem;
+  }
 `;
 
 const Header = styled.div`
@@ -377,11 +386,24 @@ const Header = styled.div`
   justify-content: space-between;
   align-items: center;
   margin-bottom: 2rem;
+  flex-wrap: wrap;
+  gap: 1rem;
+  
+  @media (max-width: 768px) {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 1rem;
+  }
 `;
 
 const Title = styled.h1`
   font-size: 2rem;
   color: #333;
+  
+  @media (max-width: 768px) {
+    font-size: 1.5rem;
+    text-align: center;
+  }
 `;
 
 const AddButton = styled.button`
@@ -395,9 +417,15 @@ const AddButton = styled.button`
   align-items: center;
   gap: 0.5rem;
   font-size: 1rem;
+  white-space: nowrap;
   
   &:hover {
     background: #0056b3;
+  }
+  
+  @media (max-width: 768px) {
+    width: 100%;
+    justify-content: center;
   }
 `;
 
@@ -407,6 +435,11 @@ const Section = styled.div`
   background: white;
   border-radius: 0.5rem;
   box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+  
+  @media (max-width: 768px) {
+    padding: 1rem;
+    margin-bottom: 2rem;
+  }
 `;
 
 const SectionTitle = styled.h2`
@@ -453,7 +486,11 @@ const ValuesGrid = styled.div`
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
   gap: 1.5rem;
-  margin-bottom: 1.5rem;
+  
+  @media (max-width: 768px) {
+    grid-template-columns: 1fr;
+    gap: 1rem;
+  }
 `;
 
 const ValueCard = styled.div`
@@ -482,7 +519,13 @@ const ValueContent = styled.div`
 `;
 
 const TimelineContainer = styled.div`
-  margin-bottom: 1.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  
+  @media (max-width: 768px) {
+    gap: 1rem;
+  }
 `;
 
 const TimelineItem = styled.div`
@@ -596,12 +639,17 @@ const FormOverlay = styled.div`
 
 const FormContainer = styled.div`
   background: white;
-  padding: 2rem;
   border-radius: 0.5rem;
-  width: 90%;
-  max-width: 500px;
+  box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+  max-width: 600px;
+  width: 90vw;
   max-height: 90vh;
   overflow-y: auto;
+  
+  @media (max-width: 768px) {
+    width: 95vw;
+    max-height: 95vh;
+  }
 `;
 
 const FormHeader = styled.div`
