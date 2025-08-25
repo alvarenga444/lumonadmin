@@ -13,6 +13,8 @@ import Projects from './pages/Projects';
 import Contacts from './pages/Contacts';
 import SiteConfig from './pages/SiteConfig';
 import Company from './pages/Company';
+import HeroBackgrounds from './pages/HeroBackgrounds';
+import Leads from './pages/Leads';
 
 // Configuração do React Query
 const queryClient = new QueryClient({
@@ -136,6 +138,26 @@ const App: React.FC = () => {
                   <ProtectedRoute>
                     <Layout title="Configurações do Site">
                       <SiteConfig />
+                    </Layout>
+                  </ProtectedRoute>
+                } 
+              />
+              <Route 
+                path="/admin/hero-backgrounds" 
+                element={
+                  <ProtectedRoute>
+                    <Layout title="Imagens de Fundo do Hero">
+                      <HeroBackgrounds />
+                    </Layout>
+                  </ProtectedRoute>
+                } 
+              />
+              <Route 
+                path="/admin/leads" 
+                element={
+                  <ProtectedRoute>
+                    <Layout title="Novos Leads">
+                      <Leads />
                     </Layout>
                   </ProtectedRoute>
                 } 

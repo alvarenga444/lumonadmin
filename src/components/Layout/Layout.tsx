@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import styled from 'styled-components';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Link, useLocation } from 'react-router-dom';
-import { FaBars, FaTimes, FaHome, FaCog, FaImages, FaFileAlt, FaUsers, FaSignOutAlt, FaPhone, FaBuilding } from 'react-icons/fa';
+import { FaBars, FaTimes, FaHome, FaCog, FaImages, FaFileAlt, FaUsers, FaSignOutAlt, FaPhone, FaBuilding, FaEnvelope } from 'react-icons/fa';
 import { useAuth } from '../../contexts/AuthContext';
 
 const LayoutContainer = styled.div`
@@ -269,6 +269,8 @@ const Layout: React.FC<LayoutProps> = ({ children, title = 'Dashboard' }) => {
     { icon: <FaImages />, label: 'Projetos', href: '/admin/projects' },
     { icon: <FaPhone />, label: 'Contatos', href: '/admin/contacts' },
     { icon: <FaCog />, label: 'Configurações do Site', href: '/admin/settings' },
+    { icon: <FaImages />, label: 'Imagens de Fundo', href: '/admin/hero-backgrounds' },
+    { icon: <FaEnvelope />, label: 'Novos Leads', href: '/admin/leads' },
     { icon: <FaUsers />, label: 'Usuários', href: '/admin/users' },
     { icon: <FaBuilding />, label: 'Empresa', href: '/admin/company' },
   ];
